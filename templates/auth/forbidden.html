@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Không có quyền truy cập (403) — Quán Cơm Chiên{% endblock %}
+
+{% block content %}
+<section class="panel placeholder-card" aria-labelledby="forbidden-heading">
+  <p class="badge">HTTP 403 · Phân quyền Vai trò</p>
+  <h1 id="forbidden-heading">Bạn không có quyền truy cập chức năng này</h1>
+  <p>
+    Tài khoản <strong>{{ current_user.username }}</strong>
+    (vai trò <strong>{{ current_user.role_label }}</strong>) không được phép truy cập đường dẫn
+    <code>{{ requested_path }}</code>.
+  </p>
+  <div class="actions-row">
+    <a href="{{ url_for('main.home') }}" class="btn btn-primary">← Về Trang chủ</a>
+    <form class="inline-form" method="POST" action="{{ url_for('auth.logout') }}">
+      <button type="submit" class="btn btn-secondary">Đăng nhập tài khoản khác</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
