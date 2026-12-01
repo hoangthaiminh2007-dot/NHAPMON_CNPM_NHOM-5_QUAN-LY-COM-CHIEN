@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Quản lý Bàn ăn (US-07) — Quán Cơm Chiên{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="badge">US-07 · Quản lý Danh sách &amp; Sơ đồ Bàn ăn</p>
+    <h1>Quản lý Bàn ăn &amp; Chuyển bàn</h1>
+    <p class="page-subtitle">Theo dõi trạng thái trực quan từng bàn, thêm/sửa/xóa bàn trống và chuyển bàn cho khách.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('orders.index') }}" class="btn btn-primary">← Quay lại Đặt món</a>
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-stack" role="status" aria-live="polite">
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<section class="panel" style="margin-bottom: 1.25rem;" aria-labelledby="map-heading">
+  <h2 id="map-heading">Sơ đồ trạng thái bàn ăn ({{ tables | length }} bàn)</h2>
+  <div class="table-grid">
+    {% for t in tables %}
+      {% set tile_cls = 'table-tile-free' if t.status == 'Trống' else ('table-tile-paying' if t.status == 'Chờ thanh toán' else 'table-tile-busy') %}
+      <article class="table-tile {{ tile_cls }}">
+        <div class="actions-row" style="justify-content: space-between;">
+          <strong>Bàn {{ "%02d"|format(t.table_number) }}</strong>
+          <span class="pill {% if t.status == 'Trống' %}pill-success{% elif t.status == 'Chờ thanh toán' %}pill-info{% else %}pill-warning{% endif %}">
+            {{ t.status }}
+          </span>
+        </div>
+        <span class="stat-meta">Sức chứa: {{ t.capacity }} ghế</span>
+        {% if t.open_order_id %}
+          <span class="stat-meta">Đơn #{{ t.open_order_id }} · {{ t.total_items }} món · {{ "{:,.0f}".format(t.subtotal) }}đ</span>
+        {% endif %}
+        <form method="POST" action="{{ url_for('orders.delete_table', table_id=t.id) }}" class="inline-form">
+          <button type="submit" class="btn btn-sm btn-danger" {% if t.open_order_id or t.status != 'Trống' %}disabled{% endif %}>
+            Xóa bàn
+          </button>
+        </form>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="split-layout">
+  <section class="panel" aria-labelledby="add-table-heading">
+    <h2 id="add-table-heading">Thêm bàn mới</h2>
+    <form class="form-stack" method="POST" action="{{ url_for('orders.add_table') }}" aria-labelledby="add-table-heading">
+      <div class="field">
+        <label for="table_number">Số bàn <span aria-hidden="true">*</span></label>
+        <input id="table_number" name="table_number" type="number" min="1" required placeholder="VD: 7">
+      </div>
+      <div class="field">
+        <label for="capacity">Số ghế (sức chứa) <span aria-hidden="true">*</span></label>
+        <input id="capacity" name="capacity" type="number" min="1" value="4" required>
+      </div>
+      <button type="submit" class="btn btn-primary">+ Thêm bàn ăn</button>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="transfer-heading">
+    <h2 id="transfer-heading">Chuyển bàn cho khách</h2>
+    <form class="form-stack" method="POST" action="{{ url_for('orders.transfer_table') }}" aria-labelledby="transfer-heading">
+      <div class="field">
+        <label for="from_table_id">Từ bàn đang phục vụ <span aria-hidden="true">*</span></label>
+        <select id="from_table_id" name="from_table_id" required>
+          <option value="">-- Chọn bàn đang có đơn --</option>
+          {% for t in busy_tables %}
+            <option value="{{ t.id }}">Bàn {{ "%02d"|format(t.table_number) }} (Đơn #{{ t.open_order_id }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="to_table_id">Sang bàn trống <span aria-hidden="true">*</span></label>
+        <select id="to_table_id" name="to_table_id" required>
+          <option value="">-- Chọn bàn trống --</option>
+          {% for t in free_tables %}
+            <option value="{{ t.id }}">Bàn {{ "%02d"|format(t.table_number) }} ({{ t.capacity }} ghế)</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-info">Xác nhận chuyển bàn</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

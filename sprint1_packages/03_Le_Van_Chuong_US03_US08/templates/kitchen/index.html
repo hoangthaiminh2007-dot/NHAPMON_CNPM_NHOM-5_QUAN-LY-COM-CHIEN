@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Màn hình Bếp (US-03) — Quán Cơm Chiên{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="badge">US-03 · Màn hình Bếp (FIFO)</p>
+    <h1>Màn hình Bếp — Theo dõi &amp; Chế biến món</h1>
+    <p class="page-subtitle">Phiếu đặt trước xếp trên. Luồng chuẩn 1 chiều: Chờ chế biến → Đang chế biến → Hoàn thành.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('kitchen.manage_orders') }}" class="btn btn-secondary">Gọi thêm / Hủy món (US-08)</a>
+    <a href="{{ url_for('kitchen.index') }}" class="btn btn-info">↻ Làm mới</a>
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-stack" role="status" aria-live="polite">
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<section class="kpi-grid" aria-label="Tổng hợp phiếu bếp">
+  <article class="card stat-card">
+    <h3>Chờ chế biến</h3>
+    <p class="stat-value">{{ counts['Chờ chế biến'] }} phiếu</p>
+    <p class="stat-meta">Món mới gửi từ phục vụ</p>
+  </article>
+  <article class="card stat-card">
+    <h3>Đang chế biến</h3>
+    <p class="stat-value">{{ counts['Đang chế biến'] }} phiếu</p>
+    <p class="stat-meta">Bếp đang nấu trên chảo</p>
+  </article>
+  <article class="card stat-card">
+    <h3>Hoàn thành</h3>
+    <p class="stat-value">{{ counts['Hoàn thành'] }} phiếu</p>
+    <p class="stat-meta">Sẵn sàng mang ra bàn</p>
+  </article>
+</section>
+
+<section class="panel" aria-labelledby="kitchen-list-heading">
+  <div class="actions-row" style="justify-content: space-between;">
+    <h2 id="kitchen-list-heading">Danh sách phiếu món ({{ tickets | length }})</h2>
+    <nav class="actions-row" aria-label="Lọc trạng thái phiếu bếp">
+      <a href="{{ url_for('kitchen.index') }}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-secondary{% endif %}">Tất cả</a>
+      {% for st in all_statuses %}
+        <a href="{{ url_for('kitchen.index', status=st) }}" class="btn btn-sm {% if status_filter == st %}btn-primary{% else %}btn-secondary{% endif %}">{{ st }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="kitchen-list-heading">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Phiếu</th>
+          <th>Bàn</th>
+          <th>Món ăn</th>
+          <th class="num">SL</th>
+          <th>Ghi chú</th>
+          <th>Thời gian đặt</th>
+          <th>Trạng thái</th>
+          <th>Cập nhật bước tiếp</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tickets %}
+        <tr>
+          <td><code>#{{ t.id }}</code> (Đơn #{{ t.order_id }})</td>
+          <td><strong>Bàn {{ "%02d"|format(t.table_number) }}</strong></td>
+          <td><strong>{{ t.dish_name }}</strong></td>
+          <td class="num">{{ t.quantity }}</td>
+          <td>{{ t.note or '—' }}</td>
+          <td>{{ t.created_at }}</td>
+          <td>
+            {% if t.kitchen_status == 'Hoàn thành' %}
+              <span class="pill pill-success">{{ t.kitchen_status }}</span>
+            {% elif t.kitchen_status == 'Đang chế biến' %}
+              <span class="pill pill-warning">{{ t.kitchen_status }}</span>
+            {% else %}
+              <span class="pill pill-info">{{ t.kitchen_status }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if t.next_status %}
+              <form class="inline-form" method="POST" action="{{ url_for('kitchen.update_status', item_id=t.id) }}">
+                <input type="hidden" name="new_status" value="{{ t.next_status }}">
+                <button type="submit" class="btn btn-sm {% if t.next_status == 'Hoàn thành' %}btn-success{% else %}btn-primary{% endif %}">
+                  → {{ t.next_status }}
+                </button>
+              </form>
+            {% else %}
+              <span class="stat-meta">Đã xong ✓</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8">Hiện chưa có phiếu món nào trong hàng đợi bếp.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Đặt món tại bàn (US-02) — Quán Cơm Chiên{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="badge">US-02 · Đặt món nhanh tại bàn</p>
+    <h1>Đặt món tại bàn cho khách</h1>
+    <p class="page-subtitle">Chọn bàn trống, chọn món đang còn hàng kèm ghi chú chế biến và gửi thẳng xuống bếp.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('orders.manage_tables') }}" class="btn btn-secondary">Quản lý &amp; Sơ đồ bàn (US-07)</a>
+    <a href="/kitchen" class="btn btn-info">Xem màn hình Bếp →</a>
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-stack" role="status" aria-live="polite">
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<form method="POST" action="{{ url_for('orders.submit_order') }}" id="order-form" aria-labelledby="order-form-heading">
+  <div class="split-layout">
+    <section class="panel" aria-labelledby="order-form-heading">
+      <h2 id="order-form-heading">1. Chọn bàn trống &amp; Tạm tính</h2>
+
+      <div class="field">
+        <label for="table_id">Bàn ăn đang trống <span aria-hidden="true">*</span></label>
+        <select id="table_id" name="table_id" required>
+          <option value="">-- Chọn số bàn --</option>
+          {% for table in free_tables %}
+            <option value="{{ table.id }}">
+              Bàn {{ "%02d"|format(table.table_number) }} ({{ table.capacity }} ghế — Trống)
+            </option>
+          {% endfor %}
+        </select>
+        {% if not free_tables %}
+          <span class="field-hint">Hiện tất cả bàn đều đang có khách. Hãy thanh toán hoặc thêm bàn mới.</span>
+        {% endif %}
+      </div>
+
+      <div class="card" aria-live="polite">
+        <h3>Tạm tính đơn hiện tại</h3>
+        <p class="stat-value" id="live-subtotal">0đ</p>
+        <p class="stat-meta" id="live-item-count">Chưa chọn món nào</p>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Gửi đơn xuống bếp</button>
+    </section>
+
+    <section class="panel" aria-labelledby="menu-pick-heading">
+      <h2 id="menu-pick-heading">2. Chọn món ăn &amp; Ghi chú</h2>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="menu-pick-heading">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Món ăn</th>
+              <th>Danh mục</th>
+              <th class="num">Đơn giá</th>
+              <th>Số lượng</th>
+              <th>Ghi chú chế biến</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in menu_items %}
+            <tr>
+              <td>
+                <strong>{{ item.name }}</strong>
+                <div>
+                  <code>{{ item.item_id }}</code>
+                  {% if not item.available %}
+                    <span class="pill pill-danger">Hết món</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td>{{ item.category }}</td>
+              <td class="num">{{ "{:,.0f}".format(item.price) }}đ</td>
+              <td>
+                <label class="sr-only" for="qty_{{ item.item_id }}">Số lượng {{ item.name }}</label>
+                <input
+                  id="qty_{{ item.item_id }}"
+                  name="qty_{{ item.item_id }}"
+                  type="number"
+                  min="0"
+                  max="50"
+                  value="0"
+                  data-price="{{ item.price }}"
+                  class="qty-input"
+                  {% if not item.available %}disabled title="Món đã hết, không thể đặt"{% endif %}
+                  style="width: 5rem; min-height: 38px; padding: 0.35rem;"
+                >
+              </td>
+              <td>
+                <label class="sr-only" for="note_{{ item.item_id }}">Ghi chú {{ item.name }}</label>
+                <input
+                  id="note_{{ item.item_id }}"
+                  name="note_{{ item.item_id }}"
+                  type="text"
+                  placeholder="Ít cay, không hành..."
+                  {% if not item.available %}disabled{% endif %}
+                  style="min-height: 38px; padding: 0.35rem 0.55rem; width: 100%;"
+                >
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</form>
+
+<section class="panel" style="margin-top: 1.5rem;" aria-labelledby="open-orders-heading">
+  <h2 id="open-orders-heading">Đơn đang phục vụ tại quán ({{ open_orders | length }} bàn)</h2>
+  {% if open_orders %}
+  <div class="module-grid">
+    {% for order in open_orders %}
+    <article class="card">
+      <header class="card-header">
+        <span class="story-tag">Đơn #{{ order.id }} · Bàn {{ "%02d"|format(order.table_number) }}</span>
+        <h3>Tạm tính: {{ "{:,.0f}".format(order.subtotal) }}đ</h3>
+      </header>
+      <ul class="meta-list">
+        {% for item in order["items"] %}
+        <li>
+          <strong>{{ item.name }}</strong> × {{ item.quantity }}
+          {% if item.note %}<em>({{ item.note }})</em>{% endif %}
+          —
+          {% if item.kitchen_status == 'Hoàn thành' %}
+            <span class="pill pill-success">{{ item.kitchen_status }}</span>
+          {% elif item.kitchen_status == 'Đang chế biến' %}
+            <span class="pill pill-warning">{{ item.kitchen_status }}</span>
+          {% else %}
+            <span class="pill pill-info">{{ item.kitchen_status }}</span>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      <div class="actions-row">
+        <a href="/billing" class="btn btn-sm btn-success">Thanh toán</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+    <p class="page-subtitle">Hiện chưa có bàn nào đang mở đơn.</p>
+  {% endif %}
+</section>
+
+<style>
+  .sr-only {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+</style>
+
+<script>
+  const qtyInputs = document.querySelectorAll(".qty-input");
+  const subtotalEl = document.getElementById("live-subtotal");
+  const countEl = document.getElementById("live-item-count");
+
+  function updateSummary() {
+    let total = 0;
+    let count = 0;
+    qtyInputs.forEach((input) => {
+      const qty = Math.max(0, parseInt(input.value || "0", 10) || 0);
+      const price = parseFloat(input.dataset.price || "0") || 0;
+      total += qty * price;
+      count += qty;
+    });
+    subtotalEl.textContent = total.toLocaleString("vi-VN") + "đ";
+    countEl.textContent = count > 0 ? `Đã chọn ${count} phần món` : "Chưa chọn món nào";
+  }
+
+  qtyInputs.forEach((input) => input.addEventListener("input", updateSummary));
+</script>
+{% endblock %}

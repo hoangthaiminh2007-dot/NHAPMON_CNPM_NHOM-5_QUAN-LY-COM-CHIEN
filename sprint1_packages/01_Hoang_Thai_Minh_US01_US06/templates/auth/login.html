@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Đăng nhập hệ thống (US-06) — Quán Cơm Chiên{% endblock %}
+
+{% block content %}
+<div class="split-layout">
+  <section class="panel" aria-labelledby="login-heading">
+    <p class="badge">US-06 · Xác thực &amp; Phân quyền</p>
+    <h1 id="login-heading">Đăng nhập Hệ thống</h1>
+    <p class="page-subtitle">Đăng nhập đúng tài khoản bộ phận để thao tác theo phân quyền vai trò.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flash-stack" role="status" aria-live="polite">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+
+    <form class="form-stack" method="POST" action="{{ url_for('auth.login') }}" aria-labelledby="login-heading">
+      <input type="hidden" name="next" value="{{ next_url }}">
+
+      <div class="field">
+        <label for="username">Tên đăng nhập <span aria-hidden="true">*</span></label>
+        <input
+          id="username"
+          name="username"
+          type="text"
+          value="{{ username }}"
+          autocomplete="username"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+          enterkeyhint="next"
+          required
+        >
+      </div>
+
+      <div class="field">
+        <label for="password">Mật khẩu <span aria-hidden="true">*</span></label>
+        <div class="password-row">
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            enterkeyhint="done"
+            required
+          >
+          <button
+            id="toggle-password"
+            type="button"
+            class="btn btn-secondary"
+            aria-pressed="false"
+            aria-label="Hiện mật khẩu"
+          >Hiện</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Đăng nhập</button>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="demo-accounts-heading">
+    <h2 id="demo-accounts-heading">Tài khoản Demo 4 Vai trò (Phục vụ kiểm thử)</h2>
+    <p class="page-subtitle">Hệ thống tự động khởi tạo 4 tài khoản với mật khẩu băm an toàn trong bảng <code>users</code>:</p>
+    <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="demo-accounts-heading">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tài khoản</th>
+            <th>Mật khẩu</th>
+            <th>Vai trò</th>
+            <th>Phân hệ được phép</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>admin</code></td>
+            <td><code>admin123</code></td>
+            <td><span class="pill pill-info">ADMIN · Chủ quán</span></td>
+            <td>Toàn bộ 5 phân hệ</td>
+          </tr>
+          <tr>
+            <td><code>waiter</code></td>
+            <td><code>waiter123</code></td>
+            <td><span class="pill pill-success">WAITER · Phục vụ</span></td>
+            <td>Đặt món, Bàn ăn, xem Bếp</td>
+          </tr>
+          <tr>
+            <td><code>kitchen</code></td>
+            <td><code>kitchen123</code></td>
+            <td><span class="pill pill-warning">KITCHEN · Bếp</span></td>
+            <td>Màn hình Bếp</td>
+          </tr>
+          <tr>
+            <td><code>cashier</code></td>
+            <td><code>cashier123</code></td>
+            <td><span class="pill pill-neutral">CASHIER · Thu ngân</span></td>
+            <td>Thanh toán &amp; Hóa đơn</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+  const toggleBtn = document.getElementById("toggle-password");
+  const pwInput = document.getElementById("password");
+  if (toggleBtn && pwInput) {
+    toggleBtn.addEventListener("click", () => {
+      const showing = pwInput.type === "text";
+      pwInput.type = showing ? "password" : "text";
+      toggleBtn.setAttribute("aria-pressed", String(!showing));
+      toggleBtn.setAttribute("aria-label", showing ? "Hiện mật khẩu" : "Ẩn mật khẩu");
+      toggleBtn.textContent = showing ? "Hiện" : "Ẩn";
+    });
+  }
+</script>
+{% endblock %}

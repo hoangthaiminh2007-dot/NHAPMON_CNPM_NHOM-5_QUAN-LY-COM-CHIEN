@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Tra cứu Lịch sử Hóa đơn (US-10) — Quán Cơm Chiên{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="badge">US-10 · Tra cứu Lịch sử Hóa đơn</p>
+    <h1>Lịch sử Hóa đơn đã Thanh toán</h1>
+    <p class="page-subtitle">Tìm kiếm hóa đơn theo mã hóa đơn, số bàn hoặc ngày thanh toán để đối soát.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('reports.index') }}" class="btn btn-primary">← Quay lại Báo cáo</a>
+    <a href="{{ url_for('reports.export_csv') }}" class="btn btn-success">⬇ Xuất CSV</a>
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-stack" role="status" aria-live="polite">
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<section class="panel" style="margin-bottom: 1.25rem;" aria-labelledby="search-inv-heading">
+  <h2 id="search-inv-heading">Bộ lọc tra cứu</h2>
+  <search>
+    <form class="filter-bar" method="GET" action="{{ url_for('reports.invoices') }}" aria-labelledby="search-inv-heading">
+      <div class="field">
+        <label for="invoice_id">Mã hóa đơn</label>
+        <input id="invoice_id" name="invoice_id" type="search" value="{{ invoice_id }}" placeholder="VD: 1 hoặc #1">
+      </div>
+      <div class="field">
+        <label for="table_number">Số bàn</label>
+        <input id="table_number" name="table_number" type="number" min="1" value="{{ table_number }}" placeholder="VD: 1">
+      </div>
+      <div class="field">
+        <label for="paid_date">Ngày thanh toán</label>
+        <input id="paid_date" name="paid_date" type="date" value="{{ paid_date }}">
+      </div>
+      <div class="actions-row">
+        <button type="submit" class="btn btn-primary">Tìm hóa đơn</button>
+        <a href="{{ url_for('reports.invoices') }}" class="btn btn-secondary">Xóa lọc</a>
+      </div>
+    </form>
+  </search>
+</section>
+
+<section class="panel" aria-labelledby="inv-results-heading">
+  <h2 id="inv-results-heading">Kết quả tra cứu ({{ invoices | length }} hóa đơn)</h2>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="inv-results-heading">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Mã HĐ</th>
+          <th>Bàn</th>
+          <th>Thời điểm thanh toán</th>
+          <th>Phương thức</th>
+          <th class="num">Tạm tính</th>
+          <th class="num">Giảm giá</th>
+          <th class="num">Phụ thu</th>
+          <th class="num">Tổng tiền</th>
+          <th>Chi tiết</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inv in invoices %}
+        <tr>
+          <td><code>#{{ inv.id }}</code></td>
+          <td>Bàn {{ "%02d"|format(inv.table_number) }}</td>
+          <td>{{ inv.paid_at }}</td>
+          <td>{{ inv.payment_method }}</td>
+          <td class="num">{{ "{:,.0f}".format(inv.subtotal) }}đ</td>
+          <td class="num">{{ "{:,.0f}".format(inv.discount) }}đ</td>
+          <td class="num">{{ "{:,.0f}".format(inv.surcharge) }}đ</td>
+          <td class="num"><strong>{{ "{:,.0f}".format(inv.total_amount) }}đ</strong></td>
+          <td><a class="btn btn-sm btn-secondary" href="{{ url_for('reports.invoice_detail', invoice_id=inv.id) }}">Mở xem</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9">Không tìm thấy hóa đơn nào phù hợp.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
