@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Gọi thêm &amp; Hủy món (US-08) — Quán Cơm Chiên{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="badge">US-08 · Chỉnh sửa Đơn đang mở</p>
+    <h1>Gọi thêm hoặc Hủy món trong đơn đang mở</h1>
+    <p class="page-subtitle">Gọi bổ sung món đẩy thẳng xuống bếp. Chỉ cho phép hủy khi món còn ở trạng thái "Chờ chế biến".</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('kitchen.index') }}" class="btn btn-primary">← Quay lại Màn hình Bếp</a>
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-stack" role="status" aria-live="polite">
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+{% if open_orders %}
+  <div class="form-stack">
+    {% for order in open_orders %}
+    <section class="panel" aria-labelledby="order-{{ order.id }}-heading">
+      <div class="actions-row" style="justify-content: space-between;">
+        <h2 id="order-{{ order.id }}-heading">
+          Đơn #{{ order.id }} — Bàn {{ "%02d"|format(order.table_number) }}
+        </h2>
+        <span class="badge">Tạm tính hiện tại: {{ "{:,.0f}".format(order.subtotal) }}đ</span>
+      </div>
+
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="order-{{ order.id }}-heading">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Món ăn</th>
+              <th class="num">SL</th>
+              <th class="num">Đơn giá</th>
+              <th class="num">Thành tiền</th>
+              <th>Ghi chú</th>
+              <th>Trạng thái bếp</th>
+              <th>Hủy món</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in order["items"] %}
+            <tr>
+              <td><strong>{{ item.dish_name }}</strong></td>
+              <td class="num">{{ item.quantity }}</td>
+              <td class="num">{{ "{:,.0f}".format(item.unit_price) }}đ</td>
+              <td class="num">{{ "{:,.0f}".format(item.line_total) }}đ</td>
+              <td>{{ item.note or '—' }}</td>
+              <td>
+                {% if item.kitchen_status == 'Hoàn thành' %}
+                  <span class="pill pill-success">{{ item.kitchen_status }}</span>
+                {% elif item.kitchen_status == 'Đang chế biến' %}
+                  <span class="pill pill-warning">{{ item.kitchen_status }}</span>
+                {% else %}
+                  <span class="pill pill-info">{{ item.kitchen_status }}</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if item.can_cancel %}
+                  <form class="inline-form" method="POST" action="{{ url_for('kitchen.cancel_item', item_id=item.id) }}">
+                    <button type="submit" class="btn btn-sm btn-danger">Hủy món</button>
+                  </form>
+                {% else %}
+                  <span class="stat-meta">Đã khóa hủy</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="7">Đơn hiện chưa còn món nào. Hãy gọi thêm món bên dưới.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <form class="filter-bar" method="POST" action="{{ url_for('kitchen.add_item_to_order', order_id=order.id) }}" aria-label="Gọi thêm món cho Đơn #{{ order.id }}">
+        <div class="field" style="flex: 2; min-width: 14rem;">
+          <label for="add-item-{{ order.id }}">Gọi thêm món còn hàng</label>
+          <select id="add-item-{{ order.id }}" name="menu_item_id" required>
+            {% for m in menu_items %}
+              <option value="{{ m.item_id }}">{{ m.name }} — {{ "{:,.0f}".format(m.price) }}đ</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field" style="width: 6.5rem;">
+          <label for="add-qty-{{ order.id }}">Số lượng</label>
+          <input id="add-qty-{{ order.id }}" name="quantity" type="number" min="1" value="1" required>
+        </div>
+        <div class="field" style="flex: 1.5; min-width: 12rem;">
+          <label for="add-note-{{ order.id }}">Ghi chú</label>
+          <input id="add-note-{{ order.id }}" name="note" type="text" placeholder="Thêm trứng, không hành...">
+        </div>
+        <button type="submit" class="btn btn-primary">+ Gọi thêm xuống bếp</button>
+      </form>
+    </section>
+    {% endfor %}
+  </div>
+{% else %}
+  <section class="panel">
+    <p class="page-subtitle">Hiện không có đơn hàng nào đang mở. Hãy tạo đơn tại <a href="/orders">/orders</a> trước.</p>
+  </section>
+{% endif %}
+{% endblock %}
