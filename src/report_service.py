@@ -1,8 +1,13 @@
-"""Module báo cáo và thống kê doanh thu cho Quán Cơm Chiên (Issue #5)."""
+"""Module báo cáo doanh thu, tra cứu hóa đơn và xuất CSV (Issue #5 + US-05 + US-10)."""
 
+import csv
 from dataclasses import dataclass
 from datetime import date, datetime
+import io
+from pathlib import Path
 from typing import Any, Callable, Mapping, Optional, Sequence, Union
+
+from src.database import get_connection
 
 DateInput = Union[str, date, datetime]
 
@@ -18,7 +23,7 @@ class RevenueSummary:
 
 
 class ReportService:
-    """Xử lý tính tổng doanh thu, lọc đơn theo ngày và xuất báo cáo doanh thu."""
+    """Xử lý tính tổng doanh thu, lọc đơn theo ngày và xuất báo cáo (giữ tương thích Chương 4)."""
 
     @staticmethod
     def _parse_date(value: Any, field_name: str = "Ngày") -> date:
@@ -242,3 +247,264 @@ class ReportService:
         lines.append(f"TONG DOANH THU: {self._format_vnd(grand_total)} VND")
         lines.append("=========================================")
         return "\n".join(lines)
+
+
+class ReportRepository:
+    """Tầng truy xuất SQLite cho Thống kê Doanh thu (US-05) & Lịch sử HĐ/CSV (US-10)."""
+
+    def __init__(self, db_path: Union[str, Path]) -> None:
+        self.db_path = db_path
+        self._service = ReportService()
+
+    @staticmethod
+    def _build_date_filter(
+        start_date: Optional[str], end_date: Optional[str]
+    ) -> tuple[str, list[Any]]:
+        clean_start = start_date.strip() if isinstance(start_date, str) else ""
+        clean_end = end_date.strip() if isinstance(end_date, str) else ""
+
+        if not clean_start and not clean_end:
+            return "", []
+        if not clean_start or not clean_end:
+            raise ValueError("Cần nhập đầy đủ cả ngày bắt đầu và ngày kết thúc.")
+
+        parsed_start, parsed_end = ReportService._validate_date_range(clean_start, clean_end)
+        return (
+            "AND substr(inv.paid_at, 1, 10) BETWEEN ? AND ?",
+            [parsed_start.isoformat(), parsed_end.isoformat()],
+        )
+
+    def get_dashboard_report(
+        self, start_date: Optional[str] = None, end_date: Optional[str] = None
+    ) -> dict[str, Any]:
+        """Tổng hợp KPI, doanh thu ngày/tháng và Top món bán chạy từ SQLite."""
+        date_clause, params = self._build_date_filter(start_date, end_date)
+        conn = get_connection(self.db_path)
+        try:
+            invoice_rows = conn.execute(
+                f"""
+                SELECT
+                    inv.id,
+                    inv.order_id,
+                    inv.subtotal,
+                    inv.discount,
+                    inv.surcharge,
+                    inv.total_amount,
+                    inv.payment_method,
+                    inv.paid_at,
+                    o.status,
+                    COALESCE((
+                        SELECT SUM(oi.quantity) FROM order_items oi WHERE oi.order_id = inv.order_id
+                    ), 0) AS item_count
+                FROM invoices inv
+                JOIN orders o ON o.id = inv.order_id
+                WHERE o.status = 'COMPLETED'
+                {date_clause}
+                ORDER BY inv.paid_at ASC;
+                """,
+                params,
+            ).fetchall()
+
+            order_dicts = [
+                {
+                    "status": row["status"],
+                    "amount": float(row["total_amount"]),
+                    "item_count": int(row["item_count"]),
+                    "created_date": str(row["paid_at"])[:10],
+                }
+                for row in invoice_rows
+            ]
+
+            daily_summaries = self._service.summarize_daily_revenue(order_dicts)
+            monthly_summaries = self._service.summarize_monthly_revenue(order_dicts)
+
+            top_rows = conn.execute(
+                f"""
+                SELECT
+                    m.item_id,
+                    m.name AS dish_name,
+                    m.category,
+                    SUM(oi.quantity) AS total_qty,
+                    SUM(oi.quantity * oi.unit_price) AS gross_revenue
+                FROM order_items oi
+                JOIN orders o ON o.id = oi.order_id
+                JOIN invoices inv ON inv.order_id = o.id
+                JOIN menu_items m ON m.item_id = oi.menu_item_id
+                WHERE o.status = 'COMPLETED'
+                {date_clause}
+                GROUP BY m.item_id, m.name, m.category
+                ORDER BY total_qty DESC, gross_revenue DESC
+                LIMIT 10;
+                """,
+                params,
+            ).fetchall()
+
+            total_orders = len(invoice_rows)
+            total_items = sum(int(r["item_count"]) for r in invoice_rows)
+            total_revenue = sum(float(r["total_amount"]) for r in invoice_rows)
+            total_discount = sum(float(r["discount"]) for r in invoice_rows)
+            total_surcharge = sum(float(r["surcharge"]) for r in invoice_rows)
+            avg_order = round(total_revenue / total_orders, 2) if total_orders > 0 else 0.0
+            max_daily = max((d.total_revenue for d in daily_summaries), default=0.0)
+
+            return {
+                "total_orders": total_orders,
+                "total_items": total_items,
+                "total_revenue": total_revenue,
+                "total_discount": total_discount,
+                "total_surcharge": total_surcharge,
+                "avg_order_value": avg_order,
+                "daily_summaries": daily_summaries,
+                "monthly_summaries": monthly_summaries,
+                "max_daily_revenue": max_daily,
+                "top_items": [dict(r) for r in top_rows],
+            }
+        finally:
+            conn.close()
+
+    # ----- US-10: Tra cứu lịch sử hóa đơn & Xuất CSV -----
+
+    def search_invoices(
+        self,
+        invoice_id: Optional[str] = None,
+        table_number: Optional[str] = None,
+        paid_date: Optional[str] = None,
+    ) -> list[dict[str, Any]]:
+        """Tìm kiếm hóa đơn đã thanh toán theo mã HĐ, số bàn hoặc ngày thanh toán."""
+        conditions = ["o.status = 'COMPLETED'"]
+        params: list[Any] = []
+
+        if invoice_id and str(invoice_id).strip():
+            raw_id = str(invoice_id).strip().lstrip("#")
+            try:
+                conditions.append("inv.id = ?")
+                params.append(int(raw_id))
+            except ValueError as exc:
+                raise ValueError("Mã hóa đơn phải là số nguyên.") from exc
+
+        if table_number and str(table_number).strip():
+            try:
+                conditions.append("dt.table_number = ?")
+                params.append(int(str(table_number).strip()))
+            except ValueError as exc:
+                raise ValueError("Số bàn phải là số nguyên.") from exc
+
+        if paid_date and str(paid_date).strip():
+            parsed = ReportService._parse_date(paid_date, "Ngày thanh toán")
+            conditions.append("substr(inv.paid_at, 1, 10) = ?")
+            params.append(parsed.isoformat())
+
+        where_clause = " AND ".join(conditions)
+        conn = get_connection(self.db_path)
+        try:
+            rows = conn.execute(
+                f"""
+                SELECT
+                    inv.id, inv.order_id, dt.table_number, inv.subtotal,
+                    inv.discount, inv.surcharge, inv.total_amount,
+                    inv.amount_received, inv.change_amount,
+                    inv.payment_method, inv.paid_at
+                FROM invoices inv
+                JOIN orders o ON o.id = inv.order_id
+                JOIN dining_tables dt ON dt.id = o.table_id
+                WHERE {where_clause}
+                ORDER BY inv.paid_at DESC, inv.id DESC;
+                """,
+                params,
+            ).fetchall()
+            return [dict(r) for r in rows]
+        finally:
+            conn.close()
+
+    def get_invoice_detail(self, invoice_id: int) -> dict[str, Any]:
+        """Xem chi tiết một hóa đơn cũ kèm danh sách món đã gọi."""
+        conn = get_connection(self.db_path)
+        try:
+            inv = conn.execute(
+                """
+                SELECT inv.*, dt.table_number, o.created_at AS order_created_at
+                FROM invoices inv
+                JOIN orders o ON o.id = inv.order_id
+                JOIN dining_tables dt ON dt.id = o.table_id
+                WHERE inv.id = ?;
+                """,
+                (invoice_id,),
+            ).fetchone()
+            if inv is None:
+                raise KeyError(f"Không tìm thấy hóa đơn #{invoice_id}.")
+
+            items = conn.execute(
+                """
+                SELECT m.name AS dish_name, oi.quantity, oi.unit_price, oi.note
+                FROM order_items oi
+                JOIN menu_items m ON m.item_id = oi.menu_item_id
+                WHERE oi.order_id = ?
+                ORDER BY oi.id ASC;
+                """,
+                (inv["order_id"],),
+            ).fetchall()
+            return {
+                **dict(inv),
+                "items": [{**dict(i), "line_total": i["quantity"] * i["unit_price"]} for i in items],
+            }
+        finally:
+            conn.close()
+
+    def export_revenue_csv(
+        self, start_date: Optional[str] = None, end_date: Optional[str] = None
+    ) -> bytes:
+        """Xuất báo cáo hóa đơn doanh thu dạng UTF-8 BOM (mở chuẩn tiếng Việt trên Excel)."""
+        date_clause, params = self._build_date_filter(start_date, end_date)
+        conn = get_connection(self.db_path)
+        try:
+            rows = conn.execute(
+                f"""
+                SELECT
+                    inv.id,
+                    inv.paid_at,
+                    dt.table_number,
+                    inv.payment_method,
+                    inv.subtotal,
+                    inv.discount,
+                    inv.surcharge,
+                    inv.total_amount
+                FROM invoices inv
+                JOIN orders o ON o.id = inv.order_id
+                JOIN dining_tables dt ON dt.id = o.table_id
+                WHERE o.status = 'COMPLETED'
+                {date_clause}
+                ORDER BY inv.paid_at ASC, inv.id ASC;
+                """,
+                params,
+            ).fetchall()
+        finally:
+            conn.close()
+
+        buffer = io.StringIO()
+        writer = csv.writer(buffer)
+        writer.writerow(
+            [
+                "Mã hóa đơn",
+                "Thời điểm thanh toán",
+                "Số bàn",
+                "Phương thức",
+                "Tạm tính (VND)",
+                "Giảm giá (VND)",
+                "Phụ thu (VND)",
+                "Tổng thanh toán (VND)",
+            ]
+        )
+        for r in rows:
+            writer.writerow(
+                [
+                    f"#{r['id']}",
+                    r["paid_at"],
+                    f"Bàn {r['table_number']}",
+                    r["payment_method"],
+                    int(r["subtotal"]),
+                    int(r["discount"]),
+                    int(r["surcharge"]),
+                    int(r["total_amount"]),
+                ]
+            )
+        return buffer.getvalue().encode("utf-8-sig")

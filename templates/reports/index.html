@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Báo cáo Doanh thu (US-05 · US-10) — Quán Cơm Chiên{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="badge">US-05 &amp; US-10 · Thống kê Doanh thu &amp; Xuất CSV</p>
+    <h1>Báo cáo &amp; Thống kê Doanh thu</h1>
+    <p class="page-subtitle">Tổng hợp doanh thu ngày/tháng, Top món bán chạy từ hóa đơn đã thanh toán (COMPLETED).</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('reports.invoices') }}" class="btn btn-secondary">Tra cứu Lịch sử Hóa đơn (US-10)</a>
+    <a
+      href="{{ url_for('reports.export_csv', start_date=start_date, end_date=end_date) }}"
+      class="btn btn-success"
+    >⬇ Xuất CSV (Excel)</a>
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-stack" role="status" aria-live="polite">
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<section class="panel" style="margin-bottom: 1.25rem;" aria-labelledby="date-filter-heading">
+  <h2 id="date-filter-heading">Lọc báo cáo theo khoảng ngày</h2>
+  <search>
+    <form class="filter-bar" method="GET" action="{{ url_for('reports.index') }}" aria-labelledby="date-filter-heading">
+      <div class="field">
+        <label for="start_date">Từ ngày</label>
+        <input id="start_date" name="start_date" type="date" value="{{ start_date }}">
+      </div>
+      <div class="field">
+        <label for="end_date">Đến ngày</label>
+        <input id="end_date" name="end_date" type="date" value="{{ end_date }}">
+      </div>
+      <div class="actions-row">
+        <button type="submit" class="btn btn-primary">Xem báo cáo</button>
+        <a href="{{ url_for('reports.index') }}" class="btn btn-secondary">Toàn thời gian</a>
+      </div>
+    </form>
+  </search>
+</section>
+
+<section class="kpi-grid" aria-label="Chỉ số doanh thu tổng quan">
+  <article class="card stat-card">
+    <h3>Tổng doanh thu</h3>
+    <p class="stat-value">{{ "{:,.0f}".format(report.total_revenue) }}đ</p>
+    <p class="stat-meta">Giảm giá: {{ "{:,.0f}".format(report.total_discount) }}đ · Phụ thu: {{ "{:,.0f}".format(report.total_surcharge) }}đ</p>
+  </article>
+  <article class="card stat-card">
+    <h3>Tổng đơn đã thanh toán</h3>
+    <p class="stat-value">{{ report.total_orders }} đơn</p>
+    <p class="stat-meta">Chỉ tính đơn <code>COMPLETED</code></p>
+  </article>
+  <article class="card stat-card">
+    <h3>Tổng số phần món</h3>
+    <p class="stat-value">{{ report.total_items }} phần</p>
+    <p class="stat-meta">Tổng sản lượng đã bán</p>
+  </article>
+  <article class="card stat-card">
+    <h3>Doanh thu TB / đơn</h3>
+    <p class="stat-value">{{ "{:,.0f}".format(report.avg_order_value) }}đ</p>
+    <p class="stat-meta">Giá trị trung bình mỗi hóa đơn</p>
+  </article>
+</section>
+
+<section class="panel" style="margin-bottom: 1.25rem;" aria-labelledby="chart-heading">
+  <h2 id="chart-heading">Biểu đồ Doanh thu theo ngày</h2>
+  {% if report.daily_summaries %}
+    {% for row in report.daily_summaries %}
+      {% set pct = (row.total_revenue / report.max_daily_revenue * 100) if report.max_daily_revenue > 0 else 0 %}
+      <div class="bar-row">
+        <strong>{{ row.period }}</strong>
+        <div class="bar-track" aria-hidden="true">
+          <div class="bar-fill" style="width: {{ pct | round(1) }}%;"></div>
+        </div>
+        <span class="num">{{ "{:,.0f}".format(row.total_revenue) }}đ</span>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="page-subtitle">Chưa có hóa đơn đã thanh toán trong khoảng thời gian đã chọn.</p>
+  {% endif %}
+</section>
+
+<div class="split-layout">
+  <section class="panel" aria-labelledby="monthly-heading">
+    <h2 id="monthly-heading">Doanh thu theo tháng</h2>
+    <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="monthly-heading">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tháng</th>
+            <th class="num">Số đơn</th>
+            <th class="num">Số món</th>
+            <th class="num">Doanh thu</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in report.monthly_summaries %}
+          <tr>
+            <td><strong>{{ row.period }}</strong></td>
+            <td class="num">{{ row.order_count }}</td>
+            <td class="num">{{ row.item_count }}</td>
+            <td class="num"><strong>{{ "{:,.0f}".format(row.total_revenue) }}đ</strong></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4">Chưa có dữ liệu theo tháng.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="top-items-heading">
+    <h2 id="top-items-heading">Top món cơm chiên &amp; đồ uống bán chạy</h2>
+    <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="top-items-heading">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Tên món</th>
+            <th>Danh mục</th>
+            <th class="num">SL bán</th>
+            <th class="num">Doanh thu món</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in report.top_items %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ item.dish_name }}</strong> (<code>{{ item.item_id }}</code>)</td>
+            <td>{{ item.category }}</td>
+            <td class="num"><strong>{{ item.total_qty }}</strong></td>
+            <td class="num">{{ "{:,.0f}".format(item.gross_revenue) }}đ</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5">Chưa có dữ liệu món bán chạy.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
