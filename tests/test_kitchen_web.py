@@ -102,10 +102,6 @@ class TestKitchenWeb(unittest.TestCase):
         self.assertEqual(cooking_only[0]["id"], self.item1_id)
         self.assertEqual(counts[COOKING], 1)
         self.assertEqual(counts[PENDING], 1)
-
-
-if __name__ == "__main__":
-    unittest.main()
     def test_backward_status_from_cooking_to_pending_is_blocked(self) -> None:
         # 1. Arrange: đưa món sang Đang chế biến
         self.repo.update_ticket_status(self.item1_id, COOKING)
@@ -126,3 +122,5 @@ if __name__ == "__main__":
         # 2. Act & 3. Assert
         with self.assertRaises(KeyError):
             self.repo.update_ticket_status(missing_id, COOKING)
+if __name__ == "__main__":
+    unittest.main()
