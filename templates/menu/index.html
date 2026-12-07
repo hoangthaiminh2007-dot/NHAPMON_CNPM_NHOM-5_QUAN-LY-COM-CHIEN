@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}Quản lý Thực đơn (US-01) — Quán Cơm Chiên{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="badge">US-01 · Quản lý Thực đơn</p>
+    <h1>Quản lý Thực đơn Quán Cơm Chiên</h1>
+    <p class="page-subtitle">Thêm, sửa, xóa món ăn và cập nhật nhanh trạng thái Còn món / Hết món.</p>
+  </div>
+  <div class="header-actions">
+    <a href="/orders" class="btn btn-secondary">Sang màn hình Đặt món →</a>
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-stack" role="status" aria-live="polite">
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<section class="kpi-grid" aria-label="Thống kê thực đơn">
+  <article class="card stat-card">
+    <h3>Tổng số món</h3>
+    <p class="stat-value">{{ total_count }} món</p>
+    <p class="stat-meta">Lưu trong bảng <code>menu_items</code></p>
+  </article>
+  <article class="card stat-card">
+    <h3>Đang còn món</h3>
+    <p class="stat-value">{{ available_count }} món</p>
+    <p class="stat-meta">Hiển thị cho phục vụ đặt món</p>
+  </article>
+  <article class="card stat-card">
+    <h3>Đang hết món</h3>
+    <p class="stat-value">{{ unavailable_count }} món</p>
+    <p class="stat-meta">Tự động khóa khi đặt món tại bàn</p>
+  </article>
+</section>
+
+<div class="split-layout">
+  <section class="panel" aria-labelledby="menu-form-heading">
+    <h2 id="menu-form-heading">
+      {% if edit_item %}Chỉnh sửa món ({{ edit_item.item_id }}){% else %}Thêm món mới{% endif %}
+    </h2>
+
+    <form
+      class="form-stack"
+      method="POST"
+      action="{% if edit_item %}{{ url_for('menu.edit_item', item_id=edit_item.item_id) }}{% else %}{{ url_for('menu.add_item') }}{% endif %}"
+      aria-labelledby="menu-form-heading"
+    >
+      <div class="field">
+        <label for="item_id">Mã món <span aria-hidden="true">*</span></label>
+        <input
+          id="item_id"
+          name="item_id"
+          type="text"
+          value="{{ edit_item.item_id if edit_item else '' }}"
+          {% if edit_item %}readonly{% else %}required{% endif %}
+          autocorrect="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          placeholder="VD: M04, D02"
+        >
+      </div>
+
+      <div class="field">
+        <label for="name">Tên món <span aria-hidden="true">*</span></label>
+        <input
+          id="name"
+          name="name"
+          type="text"
+          value="{{ edit_item.name if edit_item else '' }}"
+          required
+          placeholder="VD: Cơm chiên cá mặn"
+        >
+      </div>
+
+      <div class="field">
+        <label for="price">Giá bán (VND) <span aria-hidden="true">*</span></label>
+        <input
+          id="price"
+          name="price"
+          type="number"
+          min="1000"
+          step="1000"
+          value="{{ edit_item.price | int if edit_item else '' }}"
+          required
+          placeholder="VD: 45000"
+        >
+      </div>
+
+      <div class="field">
+        <label for="category">Danh mục <span aria-hidden="true">*</span></label>
+        <input
+          id="category"
+          name="category"
+          type="text"
+          list="category-suggestions"
+          value="{{ edit_item.category if edit_item else 'Cơm chiên' }}"
+          required
+        >
+        <datalist id="category-suggestions">
+          <option value="Cơm chiên"></option>
+          <option value="Đồ uống"></option>
+          <option value="Món ăn kèm"></option>
+          {% for cat in categories %}
+            <option value="{{ cat }}"></option>
+          {% endfor %}
+        </datalist>
+      </div>
+
+      <div class="field">
+        <label for="image_url">Ảnh minh họa (URL, tùy chọn)</label>
+        <input
+          id="image_url"
+          name="image_url"
+          type="url"
+          value="{{ edit_item.image_url if edit_item else '' }}"
+          placeholder="https://..."
+        >
+      </div>
+
+      <div class="field-inline">
+        <input
+          id="available"
+          name="available"
+          type="checkbox"
+          value="1"
+          {% if not edit_item or edit_item.available %}checked{% endif %}
+        >
+        <label for="available">Đang còn món (cho phép đặt tại bàn)</label>
+      </div>
+
+      <div class="actions-row">
+        <button type="submit" class="btn btn-primary">
+          {% if edit_item %}Lưu thay đổi{% else %}+ Thêm món vào thực đơn{% endif %}
+        </button>
+        {% if edit_item %}
+          <a href="{{ url_for('menu.index') }}" class="btn btn-secondary">Hủy sửa</a>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="menu-list-heading">
+    <h2 id="menu-list-heading">Danh sách món ăn ({{ items | length }})</h2>
+
+    <search>
+      <form class="filter-bar" method="GET" action="{{ url_for('menu.index') }}" aria-label="Lọc danh sách thực đơn">
+        <div class="field">
+          <label for="filter-q">Tìm kiếm</label>
+          <input id="filter-q" name="q" type="search" value="{{ keyword }}" placeholder="Mã hoặc tên món...">
+        </div>
+        <div class="field">
+          <label for="filter-category">Danh mục</label>
+          <select id="filter-category" name="category">
+            <option value="">Tất cả danh mục</option>
+            {% for cat in categories %}
+              <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="filter-status">Trạng thái</label>
+          <select id="filter-status" name="status">
+            <option value="">Tất cả</option>
+            <option value="available" {% if selected_status == 'available' %}selected{% endif %}>Còn món</option>
+            <option value="unavailable" {% if selected_status == 'unavailable' %}selected{% endif %}>Hết món</option>
+          </select>
+        </div>
+        <div class="actions-row">
+          <button type="submit" class="btn btn-primary">Lọc</button>
+          <a href="{{ url_for('menu.index') }}" class="btn btn-secondary">Đặt lại</a>
+        </div>
+      </form>
+    </search>
+
+    <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="menu-list-heading">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Mã</th>
+            <th>Tên món</th>
+            <th>Danh mục</th>
+            <th class="num">Giá bán</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td><code>{{ item.item_id }}</code></td>
+            <td><strong>{{ item.name }}</strong></td>
+            <td>{{ item.category }}</td>
+            <td class="num">{{ "{:,.0f}".format(item.price) }}đ</td>
+            <td>
+              {% if item.available %}
+                <span class="pill pill-success">● Còn món</span>
+              {% else %}
+                <span class="pill pill-danger">● Hết món</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="actions-row">
+                <a class="btn btn-sm btn-secondary" href="{{ url_for('menu.index', edit=item.item_id) }}">Sửa</a>
+                <form class="inline-form" method="POST" action="{{ url_for('menu.toggle_item', item_id=item.item_id) }}">
+                  <button type="submit" class="btn btn-sm btn-info">
+                    {% if item.available %}Đánh dấu hết{% else %}Mở bán lại{% endif %}
+                  </button>
+                </form>
+                <form class="inline-form" method="POST" action="{{ url_for('menu.delete_item', item_id=item.item_id) }}">
+                  <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6">Không tìm thấy món ăn nào phù hợp với bộ lọc hiện tại.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
