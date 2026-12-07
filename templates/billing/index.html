@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}Thanh toán &amp; Hóa đơn (US-04 · US-09) — Quán Cơm Chiên{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="badge">US-04 &amp; US-09 · Thanh toán, Giảm giá &amp; Phụ thu</p>
+    <h1>Thanh toán Đơn hàng &amp; Xuất Hóa đơn</h1>
+    <p class="page-subtitle">Tính tổng tiền theo bàn, áp dụng khuyến mãi/phụ thu, thu tiền mặt hoặc chuyển khoản và trả bàn về Trống.</p>
+  </div>
+  <div class="header-actions">
+    <a href="/reports" class="btn btn-secondary">Xem Báo cáo Doanh thu →</a>
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-stack" role="status" aria-live="polite">
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+{% if open_orders %}
+  <div class="form-stack">
+    {% for order in open_orders %}
+    <section class="panel checkout-card" data-subtotal="{{ order.subtotal }}" aria-labelledby="bill-order-{{ order.id }}">
+      <div class="actions-row" style="justify-content: space-between;">
+        <h2 id="bill-order-{{ order.id }}">
+          Bàn {{ "%02d"|format(order.table_number) }} — Đơn #{{ order.id }}
+        </h2>
+        <span class="badge">Tạm tính: {{ "{:,.0f}".format(order.subtotal) }}đ</span>
+      </div>
+
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="bill-order-{{ order.id }}">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Món ăn</th>
+              <th class="num">SL</th>
+              <th class="num">Đơn giá</th>
+              <th class="num">Thành tiền</th>
+              <th>Trạng thái bếp</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in order["items"] %}
+            <tr>
+              <td><strong>{{ item.dish_name }}</strong> {% if item.note %}<em>({{ item.note }})</em>{% endif %}</td>
+              <td class="num">{{ item.quantity }}</td>
+              <td class="num">{{ "{:,.0f}".format(item.unit_price) }}đ</td>
+              <td class="num">{{ "{:,.0f}".format(item.line_total) }}đ</td>
+              <td><span class="pill pill-neutral">{{ item.kitchen_status }}</span></td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5">Đơn trống (không có món) — không thể thanh toán.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <form class="form-stack" method="POST" action="{{ url_for('billing.checkout', order_id=order.id) }}" aria-label="Thanh toán Bàn {{ order.table_number }}">
+        <div class="filter-bar">
+          <div class="field" style="flex: 1; min-width: 11rem;">
+            <label for="discount-type-{{ order.id }}">Loại giảm giá (US-09)</label>
+            <select id="discount-type-{{ order.id }}" name="discount_type" class="js-discount-type">
+              <option value="none">Không giảm giá</option>
+              <option value="percent">Giảm theo % (0–100%)</option>
+              <option value="fixed">Giảm số tiền cố định (VND)</option>
+            </select>
+          </div>
+          <div class="field" style="flex: 1; min-width: 10rem;">
+            <label for="discount-val-{{ order.id }}">Mức giảm giá</label>
+            <input id="discount-val-{{ order.id }}" name="discount_value" type="number" min="0" step="1" value="0" class="js-discount-val">
+          </div>
+          <div class="field" style="flex: 1; min-width: 10rem;">
+            <label for="surcharge-{{ order.id }}">Phụ thu (hộp/topping)</label>
+            <input id="surcharge-{{ order.id }}" name="surcharge" type="number" min="0" step="1000" value="0" class="js-surcharge">
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <fieldset class="field" style="border: 1px solid #d1d5db; border-radius: 0.5rem; padding: 0.65rem 0.9rem;">
+            <legend style="font-weight: 600; font-size: 0.9rem;">Phương thức thanh toán</legend>
+            <div class="actions-row">
+              {% for method in payment_methods %}
+                <span class="field-inline">
+                  <input
+                    id="pm-{{ order.id }}-{{ loop.index }}"
+                    type="radio"
+                    name="payment_method"
+                    value="{{ method }}"
+                    class="js-payment-method"
+                    {% if loop.first %}checked{% endif %}
+                  >
+                  <label for="pm-{{ order.id }}-{{ loop.index }}">{{ method }}</label>
+                </span>
+              {% endfor %}
+            </div>
+          </fieldset>
+
+          <div class="field" style="flex: 1; min-width: 12rem;">
+            <label for="received-{{ order.id }}">Số tiền khách đưa (VND)</label>
+            <input
+              id="received-{{ order.id }}"
+              name="amount_received"
+              type="number"
+              min="0"
+              step="1000"
+              value="{{ order.subtotal | int }}"
+              class="js-received"
+              required
+            >
+          </div>
+
+          <div class="card" style="padding: 0.75rem 1rem; min-width: 14rem;" aria-live="polite">
+            <span class="stat-meta">Cần thanh toán: <strong class="js-final-total">{{ "{:,.0f}".format(order.subtotal) }}đ</strong></span>
+            <span class="stat-meta">Tiền thừa: <strong class="js-change">0đ</strong></span>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button type="submit" class="btn btn-success">Xác nhận thanh toán &amp; Xuất hóa đơn</button>
+        </div>
+      </form>
+    </section>
+    {% endfor %}
+  </div>
+{% else %}
+  <section class="panel" style="margin-bottom: 1.5rem;">
+    <p class="page-subtitle">Hiện không có bàn nào đang chờ thanh toán. Hãy đặt món ở <a href="/orders">/orders</a> trước.</p>
+  </section>
+{% endif %}
+
+<section class="panel" style="margin-top: 1.5rem;" aria-labelledby="recent-inv-heading">
+  <h2 id="recent-inv-heading">Hóa đơn đã thanh toán gần đây ({{ recent_invoices | length }})</h2>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="recent-inv-heading">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Mã HĐ</th>
+          <th>Bàn</th>
+          <th>Thời gian</th>
+          <th>Phương thức</th>
+          <th class="num">Giảm giá</th>
+          <th class="num">Phụ thu</th>
+          <th class="num">Tổng tiền</th>
+          <th>Chi tiết</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inv in recent_invoices %}
+        <tr>
+          <td><code>#{{ inv.id }}</code></td>
+          <td>Bàn {{ "%02d"|format(inv.table_number) }}</td>
+          <td>{{ inv.paid_at }}</td>
+          <td>{{ inv.payment_method }}</td>
+          <td class="num">{{ "{:,.0f}".format(inv.discount) }}đ</td>
+          <td class="num">{{ "{:,.0f}".format(inv.surcharge) }}đ</td>
+          <td class="num"><strong>{{ "{:,.0f}".format(inv.total_amount) }}đ</strong></td>
+          <td><a class="btn btn-sm btn-secondary" href="{{ url_for('billing.receipt', invoice_id=inv.id) }}">Xem / In</a></td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8">Chưa có hóa đơn nào được thanh toán.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll(".checkout-card").forEach((card) => {
+    const subtotal = parseFloat(card.dataset.subtotal || "0") || 0;
+    const typeEl = card.querySelector(".js-discount-type");
+    const valEl = card.querySelector(".js-discount-val");
+    const surEl = card.querySelector(".js-surcharge");
+    const recEl = card.querySelector(".js-received");
+    const totalOut = card.querySelector(".js-final-total");
+    const changeOut = card.querySelector(".js-change");
+
+    function recalc() {
+      const dType = typeEl.value;
+      const dVal = Math.max(0, parseFloat(valEl.value || "0") || 0);
+      const sur = Math.max(0, parseFloat(surEl.value || "0") || 0);
+      let disc = 0;
+      if (dType === "percent") disc = subtotal * Math.min(dVal, 100) / 100;
+      else if (dType === "fixed") disc = dVal;
+      const finalTotal = Math.max(0, Math.round(subtotal - disc + sur));
+      const received = Math.max(0, parseFloat(recEl.value || "0") || 0);
+      const change = Math.max(0, received - finalTotal);
+      totalOut.textContent = finalTotal.toLocaleString("vi-VN") + "đ";
+      changeOut.textContent = change.toLocaleString("vi-VN") + "đ";
+    }
+
+    [typeEl, valEl, surEl, recEl].forEach((el) => el.addEventListener("input", recalc));
+    typeEl.addEventListener("change", recalc);
+  });
+</script>
+{% endblock %}

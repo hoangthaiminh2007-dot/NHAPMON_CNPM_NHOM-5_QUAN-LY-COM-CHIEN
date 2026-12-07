@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Hóa đơn #{{ invoice.id }} — Quán Cơm Chiên{% endblock %}
+
+{% block content %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-stack no-print" role="status" aria-live="polite">
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<article class="receipt-box" aria-labelledby="receipt-heading">
+  <header style="text-align: center; margin-bottom: 1rem;">
+    <h1 id="receipt-heading" style="margin: 0; font-size: 1.4rem;">HÓA ĐƠN THANH TOÁN</h1>
+    <p class="stat-meta">Quán Cơm Chiên — Nhóm 5</p>
+    <p class="stat-meta">
+      Mã HĐ: <strong>#{{ invoice.id }}</strong> · Đơn #{{ invoice.order_id }} · Bàn {{ "%02d"|format(invoice.table_number) }}
+    </p>
+    <p class="stat-meta">Thời gian thanh toán: {{ invoice.paid_at }}</p>
+  </header>
+
+  <div class="table-wrapper" tabindex="0" role="region" aria-label="Chi tiết món trong hóa đơn">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Món ăn</th>
+          <th class="num">SL</th>
+          <th class="num">Đơn giá</th>
+          <th class="num">Thành tiền</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in invoice["items"] %}
+        <tr>
+          <td>{{ item.dish_name }}</td>
+          <td class="num">{{ item.quantity }}</td>
+          <td class="num">{{ "{:,.0f}".format(item.unit_price) }}đ</td>
+          <td class="num">{{ "{:,.0f}".format(item.line_total) }}đ</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <dl class="detail-list">
+    <div><dt>Tạm tính</dt><dd class="num">{{ "{:,.0f}".format(invoice.subtotal) }}đ</dd></div>
+    <div><dt>Giảm giá</dt><dd class="num">- {{ "{:,.0f}".format(invoice.discount) }}đ</dd></div>
+    <div><dt>Phụ thu</dt><dd class="num">+ {{ "{:,.0f}".format(invoice.surcharge) }}đ</dd></div>
+    <div><dt><strong>Tổng thanh toán</strong></dt><dd class="num"><strong>{{ "{:,.0f}".format(invoice.total_amount) }}đ</strong></dd></div>
+    <div><dt>Phương thức</dt><dd class="num">{{ invoice.payment_method }}</dd></div>
+    <div><dt>Khách đưa</dt><dd class="num">{{ "{:,.0f}".format(invoice.amount_received) }}đ</dd></div>
+    <div><dt>Tiền thừa</dt><dd class="num">{{ "{:,.0f}".format(invoice.change_amount) }}đ</dd></div>
+  </dl>
+
+  <div class="actions-row no-print" style="margin-top: 1.25rem; justify-content: center;">
+    <button type="button" id="print-receipt-btn" class="btn btn-primary">In hóa đơn</button>
+    <a href="{{ url_for('billing.index') }}" class="btn btn-secondary">← Quay lại Thanh toán</a>
+  </div>
+</article>
+
+<script>
+  const printBtn = document.getElementById("print-receipt-btn");
+  if (printBtn) {
+    printBtn.addEventListener("click", () => window.print());
+  }
+</script>
+{% endblock %}
