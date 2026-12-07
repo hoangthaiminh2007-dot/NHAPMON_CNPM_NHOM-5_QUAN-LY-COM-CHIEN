@@ -411,6 +411,12 @@ class OrderRepository:
                 raise KeyError("Không tìm thấy bàn ăn cần cập nhật.")
 
             next_status = status if status in VALID_TABLE_STATUSES else existing["status"]
+            if next_status == TABLE_AVAILABLE:
+                open_order = conn.execute(
+                    "SELECT id FROM orders WHERE table_id = ? AND status = 'OPEN';", (table_id,)
+                ).fetchone()
+                if open_order is not None:
+                    raise ValueError("Không thể chuyển bàn đang có đơn mở về trạng thái Trống.")
             conn.execute(
                 """
                 UPDATE dining_tables

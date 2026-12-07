@@ -73,6 +73,26 @@ class TestTablesWeb(unittest.TestCase):
         self.assertEqual(tables[3]["status"], "Đang phục vụ")
         self.assertIsNotNone(tables[3]["open_order_id"])
 
+    def test_edit_table_updates_number_capacity_and_status(self) -> None:
+        # 1. Arrange
+        edit_page = self.client.get("/orders/tables?edit=2")
+        self.assertEqual(edit_page.status_code, 200)
+        self.assertIn("Chỉnh sửa Bàn 02", edit_page.get_data(as_text=True))
+
+        # 2. Act
+        response = self.client.post(
+            "/orders/tables/2/edit",
+            data={"table_number": "22", "capacity": "8", "status": "Chờ thanh toán"},
+            follow_redirects=True,
+        )
+        tables = {t["id"]: t for t in self.repo.list_tables()}
+
+        # 3. Assert
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(tables[2]["table_number"], 22)
+        self.assertEqual(tables[2]["capacity"], 8)
+        self.assertEqual(tables[2]["status"], "Chờ thanh toán")
+
 
 if __name__ == "__main__":
     unittest.main()

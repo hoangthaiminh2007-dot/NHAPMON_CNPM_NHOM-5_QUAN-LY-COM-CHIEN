@@ -43,7 +43,7 @@ class TestE2EFlow(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
 
     def test_full_restaurant_flow_across_four_roles(self) -> None:
-        """Kiểm thử 1 mạch: Admin (Menu) -> Waiter (Orders placeholder & Thêm món) -> Kitchen -> Cashier -> Admin (Report & CSV)."""
+        """Kiểm thử 1 mạch: Admin (Menu) -> Waiter (Đặt món /orders & Thêm món) -> Kitchen -> Cashier -> Admin (Report & CSV)."""
         # 1. Arrange & Act — Bước 1: Chủ quán (admin) thêm món M04 và đánh dấu M03 hết món
         self._login("admin", "admin123")
         add_menu_res = self.client.post(
@@ -71,28 +71,37 @@ class TestE2EFlow(unittest.TestCase):
         self.assertTrue(m04.available)
         self.assertFalse(m03.available)
 
-        # Bước 2: Phục vụ (waiter) bị chặn 403 ở /menu & /reports; tạo đơn OPEN và gọi thêm món (US-08)
+        # Bước 2: Phục vụ (waiter) bị chặn 403 ở /menu & /reports; đặt món qua POST /orders/submit và gọi thêm món (US-08)
         self._login("waiter", "waiter123")
         self.assertEqual(self.client.get("/menu").status_code, 403)
         self.assertEqual(self.client.get("/reports").status_code, 403)
         self.assertEqual(self.client.get("/orders").status_code, 200)
 
+        submit_res = self.client.post(
+            "/orders/submit",
+            data={"table_id": "1", "qty_M04": "1", "note_M04": "Ít cay"},
+            follow_redirects=True,
+        )
+        self.assertEqual(submit_res.status_code, 200)
+
         conn = get_connection(self.db_path)
         try:
-            conn.execute(
-                "UPDATE dining_tables SET status = 'Đang phục vụ' WHERE id = 1;"
-            )
-            cur = conn.execute(
-                "INSERT INTO orders (table_id, status) VALUES (1, 'OPEN');"
-            )
-            order_id = int(cur.lastrowid)
-            cur_item = conn.execute(
-                "INSERT INTO order_items (order_id, menu_item_id, quantity, unit_price, note, kitchen_status) "
-                "VALUES (?, 'M04', 1, 55000, 'Ít cay', ?);",
-                (order_id, PENDING),
-            )
-            m04_item_id = int(cur_item.lastrowid)
-            conn.commit()
+            table_row = conn.execute(
+                "SELECT status FROM dining_tables WHERE id = 1;"
+            ).fetchone()
+            self.assertEqual(table_row["status"], "Đang phục vụ")
+            order_row = conn.execute(
+                "SELECT id, waiter_id FROM orders WHERE table_id = 1 AND status = 'OPEN';"
+            ).fetchone()
+            self.assertIsNotNone(order_row)
+            self.assertIsNotNone(order_row["waiter_id"])
+            order_id = int(order_row["id"])
+            item_row = conn.execute(
+                "SELECT id FROM order_items WHERE order_id = ? AND menu_item_id = 'M04';",
+                (order_id,),
+            ).fetchone()
+            self.assertIsNotNone(item_row)
+            m04_item_id = int(item_row["id"])
         finally:
             conn.close()
 

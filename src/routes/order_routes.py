@@ -80,12 +80,15 @@ def manage_tables():
     tables = repo.list_tables()
     busy_tables = [t for t in tables if t["open_order_id"] is not None]
     free_tables = [t for t in tables if t["status"] == TABLE_AVAILABLE]
+    edit_id = request.args.get("edit", type=int)
+    edit_table = next((t for t in tables if t["id"] == edit_id), None) if edit_id is not None else None
     return render_template(
         "orders/tables.html",
         tables=tables,
         busy_tables=busy_tables,
         free_tables=free_tables,
         valid_statuses=VALID_TABLE_STATUSES,
+        edit_table=edit_table,
     )
 
 
