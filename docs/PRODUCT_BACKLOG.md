@@ -18,19 +18,19 @@ Tài liệu này đồng bộ 1-1 với cột **Product Backlog** trên bảng T
 
 ## 2. Bảng tổng hợp Product Backlog (10 User Stories — 47 SP)
 
-| Mã US | Tên User Story | Độ ưu tiên | Story Points | Dự kiến phụ trách | Sprint dự kiến | Trạng thái hiện tại |
+| Mã US | Tên User Story | Độ ưu tiên | Story Points | Phụ trách | Sprint thực hiện | Trạng thái hiện tại |
 | :---: | :--- | :---: | :---: | :--- | :---: | :--- |
-| **US-01** | Quản lý thực đơn các món cơm chiên | P1 - Cao | 5 | Hoàng Thái Minh (`@hoangthaiminh2007-dot`) | Sprint 1 | Đã có core logic Chương 4 (`src/menu_service.py`); Sprint 1 tích hợp Web + SQLite |
-| **US-02** | Nhân viên đặt món nhanh tại bàn cho khách | P1 - Cao | 8 | Nguyễn Đình Mạnh (`@manhhk6782-wq`) | Sprint 1 | Chờ hoàn thành core logic Chương 4 (Issue #2), sau đó tích hợp Web + SQLite |
-| **US-03** | Màn hình bếp theo dõi & cập nhật trạng thái chế biến | P1 - Cao | 5 | Lê Văn Chương (`@chuonglevan186-prog`) | Sprint 1 | Đã có core logic Chương 4 (`src/kitchen_service.py`); Sprint 1 tích hợp Web + SQLite |
-| **US-04** | Thanh toán đơn hàng & xuất hóa đơn cho bàn ăn | P1 - Cao | 5 | Đào Hữu Thiện (`@tdaohuu4-glitch`) | Sprint 1 | Đã có core logic Chương 4 (`src/billing_service.py`); Sprint 1 tích hợp Web + SQLite |
-| **US-05** | Chủ quán xem báo cáo & thống kê doanh thu ngày/tháng | P1 - Cao | 5 | Đặng Tuấn Kiệt (`@dangkiet-web`) | Sprint 1 | Đã có core logic Chương 4 (`src/report_service.py`); Sprint 1 tích hợp Web + SQLite |
-| **US-06** | Đăng nhập & phân quyền tài khoản nhân sự | P1 - Cao | 5 | Hoàng Thái Minh (`@hoangthaiminh2007-dot`) | Sprint 2 | Chưa bắt đầu (Planned) |
-| **US-07** | Quản lý danh sách & trạng thái bàn ăn | P2 - TB | 3 | Nguyễn Đình Mạnh (`@manhhk6782-wq`) | Sprint 2 | Chưa bắt đầu (Planned) |
-| **US-08** | Chỉnh sửa, gọi thêm hoặc hủy món trong đơn đang mở | P2 - TB | 5 | Lê Văn Chương (`@chuonglevan186-prog`) | Sprint 2 | Chưa bắt đầu (Planned) |
-| **US-09** | Áp dụng khuyến mãi / giảm giá & phụ thu khi thanh toán | P2 - TB | 3 | Đào Hữu Thiện (`@tdaohuu4-glitch`) | Sprint 2 | Chưa bắt đầu (Planned) |
-| **US-10** | Tra cứu lịch sử hóa đơn & xuất báo cáo CSV | P3 - Thấp | 3 | Đặng Tuấn Kiệt (`@dangkiet-web`) | Sprint 2 | Chưa bắt đầu (Planned) |
-| **Tổng** | **10 User Stories** | — | **47 SP** | **5 thành viên** | **2 Sprint** | — |
+| **US-01** | Quản lý thực đơn các món cơm chiên | P1 - Cao | 5 | Hoàng Thái Minh (`@hoangthaiminh2007-dot`) | Sprint 1 | **Đã hoàn thành (Done)** — `feature/sprint1-menu-web` (5 web tests PASS) |
+| **US-02** | Nhân viên đặt món nhanh tại bàn cho khách | P1 - Cao | 8 | Nguyễn Đình Mạnh (`@manhhk6782-wq`) | Sprint 1 | **Đã hoàn thành (Done)** — PR #20 merged (`feature/sprint1-order-web`, 4 web tests PASS) |
+| **US-03** | Màn hình bếp theo dõi & cập nhật trạng thái chế biến | P1 - Cao | 5 | Lê Văn Chương (`@chuonglevan186-prog`) | Sprint 1 | **Đã hoàn thành (Done)** — PR #18 merged (`feature/sprint1-kitchen-web`, 6 web tests PASS) |
+| **US-04** | Thanh toán đơn hàng & xuất hóa đơn cho bàn ăn | P1 - Cao | 5 | Đào Hữu Thiện (`@tdaohuu4-glitch`) | Sprint 1 | **Đã hoàn thành (Done)** — PR #17 merged (`feature/sprint1-billing-web`, 5 web tests PASS) |
+| **US-05** | Chủ quán xem báo cáo & thống kê doanh thu ngày/tháng | P1 - Cao | 5 | Đặng Tuấn Kiệt (`@dangkiet-web`) | Sprint 1 | **Đã hoàn thành (Done)** — PR #16 merged (`feature/sprint1-report-web`, 4 web tests PASS) |
+| **US-06** | Đăng nhập & phân quyền tài khoản nhân sự | P1 - Cao | 5 | Hoàng Thái Minh (`@hoangthaiminh2007-dot`) | Sprint 1 | **Đã hoàn thành (Done)** — `feature/sprint1-auth-roles` (5 web tests PASS) |
+| **US-07** | Quản lý danh sách & trạng thái bàn ăn | P2 - TB | 3 | Nguyễn Đình Mạnh (`@manhhk6782-wq`) | Sprint 1 | **Đã hoàn thành (Done)** — PR #20 merged (`feature/sprint1-order-web`, 4 web tests PASS) |
+| **US-08** | Chỉnh sửa, gọi thêm hoặc hủy món trong đơn đang mở | P2 - TB | 5 | Lê Văn Chương (`@chuonglevan186-prog`) | Sprint 1 | **Đã hoàn thành (Done)** — PR #18 merged (`feature/sprint1-kitchen-web`, 3 web tests PASS) |
+| **US-09** | Áp dụng khuyến mãi / giảm giá & phụ thu khi thanh toán | P2 - TB | 3 | Đào Hữu Thiện (`@tdaohuu4-glitch`) | Sprint 1 | **Đã hoàn thành (Done)** — PR #17 merged (`feature/sprint1-billing-web`) |
+| **US-10** | Tra cứu lịch sử hóa đơn & xuất báo cáo CSV | P3 - Thấp | 3 | Đặng Tuấn Kiệt (`@dangkiet-web`) | Sprint 1 | **Đã hoàn thành (Done)** — PR #16 merged (`feature/sprint1-report-web`) |
+| **Tổng** | **10 User Stories (+ S1-INT 3 SP)** | — | **47 SP (+3 SP)** | **5 thành viên** | **Sprint 1** | **100% Done (68/68 tests PASS)** |
 
 ---
 
@@ -130,9 +130,10 @@ Tài liệu này đồng bộ 1-1 với cột **Product Backlog** trên bảng T
   4. Báo lỗi nếu mã/mức giảm giá không hợp lệ (giảm quá 100%, số âm hoặc hết hạn).
 
 ### US-10: Tra cứu lịch sử hóa đơn & xuất báo cáo CSV
-- **Độ ưu tiên:** P3 - Thấp | **Story Points:** 3 | **Phụ trách:** Đặng Tuấn Kiệt | **Sprint:** 2
+- **Độ ưu tiên:** P3 - Thấp | **Story Points:** 3 | **Phụ trách:** Đặng Tuấn Kiệt | **Sprint:** 1 *(gộp từ kế hoạch Sprint 2)*
 - **User Story:** Là một chủ quán/thu ngân, tôi muốn tra cứu lại lịch sử hóa đơn cũ và xuất báo cáo doanh thu ra file CSV, để đối soát số liệu khi cần và lưu trữ trên Excel.
 - **Tiêu chí chấp nhận (AC):**
   1. Cho phép tìm kiếm hóa đơn theo mã hóa đơn, số bàn hoặc ngày thanh toán.
   2. Cho phép mở xem chi tiết danh sách món, giảm giá và tổng tiền của từng hóa đơn cũ.
   3. Hỗ trợ nút "Xuất CSV" để tải về báo cáo doanh thu đúng định dạng UTF-8 mở được bằng Excel.
+- **Ghi chú phân quyền thực tế (RBAC):** Để bảo mật dữ liệu doanh thu tổng thể của quán, cụm `/reports` (`/reports/invoices`, `/reports/export.csv`) chỉ cấp quyền cho `ADMIN` (`Chủ quán`); vai trò `CASHIER` (`Thu ngân`) vẫn xem được danh sách hóa đơn thanh toán gần đây và mở/in lại hóa đơn chi tiết ngay trong phân hệ `/billing` và `/billing/receipt/<id>`.

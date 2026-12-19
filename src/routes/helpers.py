@@ -1,74 +1,69 @@
-"""Module hỗ trợ và danh mục thông tin cho các phân hệ Sprint 1."""
-
-from flask import Blueprint, render_template
+"""Module danh mục thông tin các phân hệ nghiệp vụ đã hoàn thiện (Sprint 1 — 10/10 US)."""
 
 SPRINT_1_MODULES: list[dict[str, str]] = [
     {
         "key": "menu",
-        "title": "Quản lý Thực đơn",
-        "story_id": "US-01 (5 SP)",
+        "title": "Quản lý Thực đơn & Phân quyền",
+        "story_id": "US-01 & US-06 (10 SP)",
         "route": "/menu",
+        "secondary_route": "/login",
+        "secondary_label": "Đăng nhập & Phân quyền",
         "owner": "Hoàng Thái Minh",
         "github": "@hoangthaiminh2007-dot",
         "service_file": "src/menu_service.py",
         "route_file": "src/routes/menu_routes.py",
-        "summary": "Thêm, sửa, xóa món cơm chiên/đồ uống và cập nhật trạng thái Còn/Hết món.",
+        "summary": "Thêm, sửa, xóa món cơm chiên/đồ uống, bật/tắt Còn/Hết món và bảo vệ 4 vai trò nhân sự.",
     },
     {
         "key": "orders",
-        "title": "Đặt món tại bàn",
-        "story_id": "US-02 (8 SP)",
+        "title": "Đặt món tại bàn & Sơ đồ bàn",
+        "story_id": "US-02 & US-07 (11 SP)",
         "route": "/orders",
+        "secondary_route": "/orders/tables",
+        "secondary_label": "Sơ đồ & Chuyển bàn",
         "owner": "Nguyễn Đình Mạnh",
         "github": "@manhhk6782-wq",
         "service_file": "src/order_service.py",
         "route_file": "src/routes/order_routes.py",
-        "summary": "Chọn bàn trống, thêm món kèm ghi chú, tính tạm tính và gửi đơn xuống bếp.",
+        "summary": "Chọn bàn trống, đặt nhiều món kèm ghi chú, quản lý sơ đồ bàn ăn và chuyển bàn nguyên tử.",
     },
     {
         "key": "kitchen",
-        "title": "Màn hình Bếp",
-        "story_id": "US-03 (5 SP)",
+        "title": "Màn hình Bếp & Sửa/Hủy món",
+        "story_id": "US-03 & US-08 (10 SP)",
         "route": "/kitchen",
+        "secondary_route": "/kitchen/manage-orders",
+        "secondary_label": "Gọi thêm / Hủy món",
         "owner": "Lê Văn Chương",
         "github": "@chuonglevan186-prog",
         "service_file": "src/kitchen_service.py",
         "route_file": "src/routes/kitchen_routes.py",
-        "summary": "Hiển thị phiếu món theo thứ tự và chuyển trạng thái Chờ -> Đang chế biến -> Hoàn thành.",
+        "summary": "Phiếu món theo thứ tự FIFO, chuyển trạng thái 1 chiều và gọi thêm/hủy món trong đơn đang mở.",
     },
     {
         "key": "billing",
-        "title": "Thanh toán & Hóa đơn",
-        "story_id": "US-04 (5 SP)",
+        "title": "Thanh toán, Giảm giá & Hóa đơn",
+        "story_id": "US-04 & US-09 (8 SP)",
         "route": "/billing",
+        "secondary_route": "",
+        "secondary_label": "",
         "owner": "Đào Hữu Thiện",
         "github": "@tdaohuu4-glitch",
         "service_file": "src/billing_service.py",
         "route_file": "src/routes/billing_routes.py",
-        "summary": "Tính tổng tiền bàn ăn, xử lý tiền mặt/chuyển khoản, lưu hóa đơn và trả bàn trống.",
+        "summary": "Áp dụng giảm giá (%/VND) & phụ thu, thu Tiền mặt/Chuyển khoản, xuất hóa đơn in và trả bàn trống.",
     },
     {
         "key": "reports",
-        "title": "Thống kê Doanh thu",
-        "story_id": "US-05 (5 SP)",
+        "title": "Báo cáo Doanh thu & Xuất CSV",
+        "story_id": "US-05 & US-10 (8 SP)",
         "route": "/reports",
+        "secondary_route": "/reports/invoices",
+        "secondary_label": "Lịch sử HĐ & CSV",
         "owner": "Đặng Tuấn Kiệt",
         "github": "@dangkiet-web",
         "service_file": "src/report_service.py",
         "route_file": "src/routes/report_routes.py",
-        "summary": "Báo cáo doanh thu theo ngày/tháng, lọc theo khoảng thời gian và món bán chạy.",
+        "summary": "Dashboard KPI doanh thu ngày/tháng, Top món bán chạy, tra cứu hóa đơn và xuất CSV UTF-8 BOM.",
     },
 ]
-
-
-def create_placeholder_blueprint(module_key: str) -> Blueprint:
-    """Tạo Blueprint khung Sprint 0 cho một phân hệ Sprint 1 dựa trên key."""
-    module_info = next(m for m in SPRINT_1_MODULES if m["key"] == module_key)
-    bp = Blueprint(module_key, __name__, url_prefix=module_info["route"])
-
-    @bp.route("", strict_slashes=False)
-    @bp.route("/", strict_slashes=False)
-    def index() -> str:
-        return render_template("module_placeholder.html", module=module_info)
-
-    return bp

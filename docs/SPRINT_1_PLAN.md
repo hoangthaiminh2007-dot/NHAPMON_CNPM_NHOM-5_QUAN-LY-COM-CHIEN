@@ -1,6 +1,7 @@
 # Kế hoạch Sprint 1 (Phát triển & Hoàn thiện Toàn bộ Tính năng) — Nhóm 5
 
 - **Mục tiêu Sprint 1:** Hoàn thiện toàn bộ **10 User Stories (47 SP)** của sản phẩm Web App chạy thật trên Flask + SQLite, chia thành **2 chặng liên tiếp** để mỗi thành viên phụ trách **trọn gói 1 phân hệ dọc** *(1 tính năng cốt lõi P1 ở Chặng 1 + 1 tính năng mở rộng cùng phân hệ ở Chặng 2)*, tối ưu tốc độ phối hợp và hạn chế tối đa xung đột Git.
+- **Trạng thái hiện tại:** **Hoàn thành 100% (10/10 User Stories + Tích hợp `S1-INT` = 50 SP, 68/68 tests PASS).**
 - **Thời gian thực hiện:** **01/12/2026 → 08/12/2026** *(sẵn sàng demo trước buổi thực hành Thứ 4 ngày 09/12/2026)*.
   - **Mốc 1 — Chặng 1 (Core MVP End-to-End):** Hoàn thành & mở PR cho `US-01` → `US-05` trước **22h00 Thứ 6, 04/12/2026**.
   - **Mốc 2 — Chặng 2 (Mở rộng hoàn thiện):** Hoàn thành & mở PR cho `US-06` → `US-10` trước **22h00 Thứ 2, 07/12/2026**.
@@ -40,64 +41,64 @@ Do tính đến ngày `01/12/2026`, Nguyễn Đình Mạnh (`@manhhk6782-wq`) ch
 
 ### 3.1. Hoàng Thái Minh (`@hoangthaiminh2007-dot`)
 - **Chặng 1 — `US-01` Quản lý thực đơn (`/menu`) — Nhánh `feature/sprint1-menu-web` (Xong sớm: 02/12 để làm mẫu)**
-  - [ ] T1.1: Viết tầng truy xuất SQLite bảng `menu_items` (giữ tương thích ngược 5 tests cũ trong `tests/test_menu.py`).
-  - [ ] T1.2: Cài đặt `src/routes/menu_routes.py`: danh sách món, lọc theo danh mục & trạng thái còn/hết món, thêm/sửa/xóa món, nút bật/tắt nhanh `available` (`1`/`0`), validate tên trùng/rỗng và giá `<= 0`.
-  - [ ] T1.3: Dựng giao diện `templates/menu/index.html` dựa theo `docs/wireframes/02_Quan_ly_thuc_don.png`.
-  - [ ] T1.4: Viết test Web + SQLite (`tests/test_menu_web.py`, tối thiểu 4 tests AAA) và mở PR làm chuẩn mẫu cho cả nhóm.
+  - [x] T1.1: Viết tầng truy xuất SQLite bảng `menu_items` (giữ tương thích ngược 5 tests cũ trong `tests/test_menu.py`).
+  - [x] T1.2: Cài đặt `src/routes/menu_routes.py`: danh sách món, lọc theo danh mục & trạng thái còn/hết món, thêm/sửa/xóa món, nút bật/tắt nhanh `available` (`1`/`0`), validate tên trùng/rỗng và giá `<= 0`.
+  - [x] T1.3: Dựng giao diện `templates/menu/index.html` dựa theo `docs/wireframes/02_Quan_ly_thuc_don.png`.
+  - [x] T1.4: Viết test Web + SQLite (`tests/test_menu_web.py`, tối thiểu 4 tests AAA) và mở PR làm chuẩn mẫu cho cả nhóm.
 - **Chặng 2 — `US-06` Đăng nhập & Phân quyền (`/auth`) — Nhánh `feature/sprint1-auth-roles` (Hạn: 07/12)**
-  - [ ] T6.1: Tạo `src/auth_service.py` dùng `werkzeug.security` (`generate_password_hash` / `check_password_hash`), seed 4 tài khoản mẫu (`admin`, `waiter`, `kitchen`, `cashier`) vào bảng `users`.
-  - [ ] T6.2: Tạo `src/routes/auth_routes.py` (`/login`, `/logout`) + decorator `@role_required(...)` bảo vệ các phân hệ đúng vai trò (chỉ `ADMIN` vào `/menu` và `/reports`).
-  - [ ] T6.3: Dựng giao diện `templates/auth/login.html` theo `docs/wireframes/01_Dang_nhap.png`, hiển thị người đang đăng nhập & nút đăng xuất trên thanh điều hướng `templates/base.html`.
-  - [ ] T6.4: Viết test đăng nhập đúng/sai & kiểm tra chặn quyền 403/redirect (`tests/test_auth_web.py`).
+  - [x] T6.1: Tạo `src/auth_service.py` dùng `werkzeug.security` (`generate_password_hash` / `check_password_hash`), seed 4 tài khoản mẫu (`admin`, `waiter`, `kitchen`, `cashier`) vào bảng `users`.
+  - [x] T6.2: Tạo `src/routes/auth_routes.py` (`/login`, `/logout`) + hook kiểm tra phân quyền bảo vệ các phân hệ đúng vai trò (chỉ `ADMIN` vào `/menu` và `/reports`).
+  - [x] T6.3: Dựng giao diện `templates/auth/login.html` theo `docs/wireframes/01_Dang_nhap.png`, hiển thị người đang đăng nhập & nút đăng xuất trên thanh điều hướng `templates/base.html`.
+  - [x] T6.4: Viết test đăng nhập đúng/sai & kiểm tra chặn quyền 403/redirect (`tests/test_auth_web.py`).
 
-### 3.2. Nguyễn Đình Mạnh (`@manhhk6782-wq`) *(hoặc Backup team sau 21h ngày 02/12)*
+### 3.2. Nguyễn Đình Mạnh (`@manhhk6782-wq`) *(đã hoàn thành ở PR #20)*
 - **Chặng 1 — `US-02` Đặt món nhanh tại bàn (`/orders`) — Nhánh `feature/sprint1-order-web` (Hạn: 04/12)**
-  - [ ] T2.1: Viết tầng SQLite đọc bàn `dining_tables`, đọc món đang `available = 1` từ `menu_items`, tạo bản ghi `orders` (`status='OPEN'`) + `order_items` (`kitchen_status='Chờ chế biến'`), đồng thời cập nhật bàn thành `'Đang phục vụ'`.
-  - [ ] T2.2: Cài đặt `src/routes/order_routes.py`: chọn bàn trống, thêm nhiều món kèm số lượng & ghi chú, hiển thị tạm tính, chặn gửi đơn rỗng/chưa chọn bàn/món hết hàng.
-  - [ ] T2.3: Dựng giao diện `templates/orders/index.html` theo `docs/wireframes/03_Dat_mon.png`.
-  - [ ] T2.4: Viết test Web + SQLite (`tests/test_order_web.py`, tối thiểu 4 tests AAA) & giữ pass 6 tests cũ.
-- **Chặng 2 — `US-07` Quản lý danh sách & trạng thái bàn ăn — Nhánh `feature/sprint1-table-mgmt` (Hạn: 07/12)**
-  - [ ] T7.1: Bổ sung CRUD bàn ăn (thêm/sửa/xóa số bàn & sức chứa), chặn xóa bàn đang có đơn `OPEN`.
-  - [ ] T7.2: Hiển thị sơ đồ bàn trực quan phân màu (`Trống` / `Đang phục vụ` / `Chờ thanh toán`) + chức năng chuyển bàn cho đơn đang mở.
-  - [ ] T7.3: Viết test quản lý & chuyển bàn (`tests/test_tables_web.py`).
+  - [x] T2.1: Viết tầng SQLite đọc bàn `dining_tables`, đọc món đang `available = 1` từ `menu_items`, tạo bản ghi `orders` (`status='OPEN'`) + `order_items` (`kitchen_status='Chờ chế biến'`), đồng thời cập nhật bàn thành `'Đang phục vụ'`.
+  - [x] T2.2: Cài đặt `src/routes/order_routes.py`: chọn bàn trống, thêm nhiều món kèm số lượng & ghi chú, hiển thị tạm tính, chặn gửi đơn rỗng/chưa chọn bàn/món hết hàng.
+  - [x] T2.3: Dựng giao diện `templates/orders/index.html` theo `docs/wireframes/03_Dat_mon.png`.
+  - [x] T2.4: Viết test Web + SQLite (`tests/test_order_web.py`, tối thiểu 4 tests AAA) & giữ pass 6 tests cũ.
+- **Chặng 2 — `US-07` Quản lý danh sách & trạng thái bàn ăn — Nhánh `feature/sprint1-order-web` (PR #20)**
+  - [x] T7.1: Bổ sung CRUD bàn ăn (thêm/sửa/xóa số bàn & sức chứa), chặn xóa bàn đang có đơn `OPEN`.
+  - [x] T7.2: Hiển thị sơ đồ bàn trực quan phân màu (`Trống` / `Đang phục vụ` / `Chờ thanh toán`) + chức năng chuyển bàn cho đơn đang mở.
+  - [x] T7.3: Viết test quản lý & chuyển bàn (`tests/test_tables_web.py`).
 
-### 3.3. Lê Văn Chương (`@chuonglevan186-prog`)
+### 3.3. Lê Văn Chương (`@chuonglevan186-prog`) *(PR #18)*
 - **Chặng 1 — `US-03` Màn hình bếp (`/kitchen`) — Nhánh `feature/sprint1-kitchen-web` (Hạn: 04/12)**
-  - [ ] T3.1: Viết truy vấn SQLite lấy danh sách phiếu món (`order_items` JOIN `orders`, `dining_tables`, `menu_items`) cho các đơn `OPEN`, sắp xếp FIFO theo `orders.created_at ASC, order_items.id ASC`.
-  - [ ] T3.2: Cài đặt `src/routes/kitchen_routes.py`: lọc theo trạng thái (`Chờ chế biến`, `Đang chế biến`, `Hoàn thành`), cập nhật trạng thái đúng luồng 1 chiều và chặn nhảy cóc từ `Chờ chế biến` → `Hoàn thành`.
-  - [ ] T3.3: Dựng giao diện `templates/kitchen/index.html` theo `docs/wireframes/04_Man_hinh_bep.png` (nút chuyển trạng thái rõ ràng, hiện số bàn, tên món, số lượng, ghi chú).
-  - [ ] T3.4: Viết test Web + SQLite (`tests/test_kitchen_web.py`, tối thiểu 4 tests AAA) & giữ pass 4 tests cũ.
-- **Chặng 2 — `US-08` Chỉnh sửa, gọi thêm hoặc hủy món trong đơn đang mở — Nhánh `feature/sprint1-order-modify` (Hạn: 07/12)**
-  - [ ] T8.1: Cho phép thêm món bổ sung vào đơn `OPEN` hiện tại của bàn và tự động đẩy xuống màn hình bếp (`Chờ chế biến`).
-  - [ ] T8.2: Cho phép hủy món (`DELETE` khỏi `order_items`) **chỉ khi** `kitchen_status == 'Chờ chế biến'`; khóa thao tác hủy và báo lỗi rõ nếu bếp đã chuyển sang `'Đang chế biến'` hoặc `'Hoàn thành'`.
-  - [ ] T8.3: Cập nhật lại tổng tiền tạm tính & viết test đầy đủ cho gọi thêm / hủy hợp lệ / chặn hủy sai trạng thái.
+  - [x] T3.1: Viết truy vấn SQLite lấy danh sách phiếu món (`order_items` JOIN `orders`, `dining_tables`, `menu_items`) cho các đơn `OPEN`, sắp xếp FIFO theo `orders.created_at ASC, order_items.id ASC`.
+  - [x] T3.2: Cài đặt `src/routes/kitchen_routes.py`: lọc theo trạng thái (`Chờ chế biến`, `Đang chế biến`, `Hoàn thành`), cập nhật trạng thái đúng luồng 1 chiều và chặn nhảy cóc từ `Chờ chế biến` → `Hoàn thành`.
+  - [x] T3.3: Dựng giao diện `templates/kitchen/index.html` theo `docs/wireframes/04_Man_hinh_bep.png` (nút chuyển trạng thái rõ ràng, hiện số bàn, tên món, số lượng, ghi chú).
+  - [x] T3.4: Viết test Web + SQLite (`tests/test_kitchen_web.py`, tối thiểu 4 tests AAA) & giữ pass 4 tests cũ.
+- **Chặng 2 — `US-08` Chỉnh sửa, gọi thêm hoặc hủy món trong đơn đang mở — Nhánh `feature/sprint1-kitchen-web` (PR #18)**
+  - [x] T8.1: Cho phép thêm món bổ sung vào đơn `OPEN` hiện tại của bàn và tự động đẩy xuống màn hình bếp (`Chờ chế biến`).
+  - [x] T8.2: Cho phép hủy món (`DELETE` khỏi `order_items`) **chỉ khi** `kitchen_status == 'Chờ chế biến'`; khóa thao tác hủy và báo lỗi rõ nếu bếp đã chuyển sang `'Đang chế biến'` hoặc `'Hoàn thành'`.
+  - [x] T8.3: Cập nhật lại tổng tiền tạm tính & viết test đầy đủ cho gọi thêm / hủy hợp lệ / chặn hủy sai trạng thái (`tests/test_order_modify_web.py`).
 
-### 3.4. Đào Hữu Thiện (`@tdaohuu4-glitch`)
+### 3.4. Đào Hữu Thiện (`@tdaohuu4-glitch`) *(PR #17)*
 - **Chặng 1 — `US-04` Thanh toán & xuất hóa đơn (`/billing`) — Nhánh `feature/sprint1-billing-web` (Hạn: 04/12)**
-  - [ ] T4.1: Viết truy vấn SQLite lấy danh sách bàn đang có đơn `OPEN`, tính `subtotal = SUM(quantity * unit_price)` từ `order_items`.
-  - [ ] T4.2: Cài đặt `src/routes/billing_routes.py`: chọn phương thức `Tiền mặt` (nhập tiền khách đưa, tự tính `change_amount`) hoặc `Chuyển khoản`; chặn thanh toán đơn rỗng hoặc `amount_received < total_amount`.
-  - [ ] T4.3: Khi xác nhận thanh toán trong cùng transaction SQLite: lưu bản ghi `invoices`, cập nhật `orders.status = 'COMPLETED'`, trả `dining_tables.status = 'Trống'`.
-  - [ ] T4.4: Dựng giao diện `templates/billing/index.html` & trang hóa đơn `templates/billing/receipt.html` theo `docs/wireframes/05_Thanh_toan_bao_cao.png`, viết test `tests/test_billing_web.py`.
-- **Chặng 2 — `US-09` Giảm giá & phụ thu khi thanh toán — Nhánh `feature/sprint1-discount-surcharge` (Hạn: 07/12)**
-  - [ ] T9.1: Hỗ trợ nhập giảm giá theo `%` (`0–100%`) hoặc số tiền cố định (VND) và khoản phụ thu (`>= 0`, VD: hộp mang về, thêm topping).
-  - [ ] T9.2: Validate không cho giảm âm hoặc > 100%, đảm bảo `total_amount = max(0, subtotal - discount + surcharge)` không nhỏ hơn 0; lưu đủ vào `invoices.discount`, `invoices.surcharge` và in rõ trên hóa đơn.
-  - [ ] T9.3: Viết test cho giảm giá %, giảm giá tiền mặt, phụ thu và các ca lỗi biên.
+  - [x] T4.1: Viết truy vấn SQLite lấy danh sách bàn đang có đơn `OPEN`, tính `subtotal = SUM(quantity * unit_price)` từ `order_items`.
+  - [x] T4.2: Cài đặt `src/routes/billing_routes.py`: chọn phương thức `Tiền mặt` (nhập tiền khách đưa, tự tính `change_amount`) hoặc `Chuyển khoản`; chặn thanh toán đơn rỗng hoặc `amount_received < total_amount`.
+  - [x] T4.3: Khi xác nhận thanh toán trong cùng transaction SQLite: lưu bản ghi `invoices`, cập nhật `orders.status = 'COMPLETED'`, trả `dining_tables.status = 'Trống'`.
+  - [x] T4.4: Dựng giao diện `templates/billing/index.html` & trang hóa đơn `templates/billing/receipt.html` theo `docs/wireframes/05_Thanh_toan_bao_cao.png`, viết test `tests/test_billing_web.py`.
+- **Chặng 2 — `US-09` Giảm giá & phụ thu khi thanh toán — Nhánh `feature/sprint1-billing-web` (PR #17)**
+  - [x] T9.1: Hỗ trợ nhập giảm giá theo `%` (`0–100%`) hoặc số tiền cố định (VND) và khoản phụ thu (`>= 0`, VD: hộp mang về, thêm topping).
+  - [x] T9.2: Validate không cho giảm âm hoặc > 100%, đảm bảo `total_amount = max(0, subtotal - discount + surcharge)` không nhỏ hơn 0; lưu đủ vào `invoices.discount`, `invoices.surcharge` và in rõ trên hóa đơn.
+  - [x] T9.3: Viết test cho giảm giá %, giảm giá tiền mặt, phụ thu và các ca lỗi biên.
 
-### 3.5. Đặng Tuấn Kiệt (`@dangkiet-web`)
+### 3.5. Đặng Tuấn Kiệt (`@dangkiet-web`) *(PR #16)*
 - **Chặng 1 — `US-05` Báo cáo & thống kê doanh thu (`/reports`) — Nhánh `feature/sprint1-report-web` (Hạn: 04/12)**
-  - [ ] T5.1: Viết truy vấn SQLite tổng hợp từ `invoices` JOIN `orders` (`status = 'COMPLETED'`) và `order_items` JOIN `menu_items`: tổng số đơn, tổng số món, tổng doanh thu theo ngày/tháng và **Top món bán chạy** theo số lượng & doanh thu.
-  - [ ] T5.2: Cài đặt `src/routes/report_routes.py`: bộ lọc khoảng ngày `start_date` – `end_date` (validate định dạng `YYYY-MM-DD` và chặn `start_date > end_date`).
-  - [ ] T5.3: Dựng giao diện `templates/reports/index.html` theo `docs/wireframes/05_Thanh_toan_bao_cao.png` (thẻ KPI tổng quan + bảng doanh thu ngày/tháng + bảng Top món bán chạy).
-  - [ ] T5.4: Viết test Web + SQLite (`tests/test_report_web.py`, tối thiểu 4 tests AAA) & giữ pass 8 tests cũ.
-- **Chặng 2 — `US-10` Tra cứu lịch sử hóa đơn & xuất CSV — Nhánh `feature/sprint1-invoice-csv` (Hạn: 07/12)**
-  - [ ] T10.1: Bổ sung trang/khu vực tra cứu hóa đơn cũ theo mã hóa đơn, số bàn hoặc ngày thanh toán + mở xem chi tiết danh sách món, giảm giá, phụ thu và tổng tiền của từng hóa đơn.
-  - [ ] T10.2: Thêm route `/reports/export.csv` tải file báo cáo doanh thu định dạng **UTF-8 with BOM (`utf-8-sig`)** mở trực tiếp không lỗi font trên Excel.
-  - [ ] T10.3: Viết test tra cứu hóa đơn & kiểm tra nội dung/header response CSV.
+  - [x] T5.1: Viết truy vấn SQLite tổng hợp từ `invoices` JOIN `orders` (`status = 'COMPLETED'`) và `order_items` JOIN `menu_items`: tổng số đơn, tổng số món, tổng doanh thu theo ngày/tháng và **Top món bán chạy** theo số lượng & doanh thu.
+  - [x] T5.2: Cài đặt `src/routes/report_routes.py`: bộ lọc khoảng ngày `start_date` – `end_date` (validate định dạng `YYYY-MM-DD` và chặn `start_date > end_date`).
+  - [x] T5.3: Dựng giao diện `templates/reports/index.html` theo `docs/wireframes/05_Thanh_toan_bao_cao.png` (thẻ KPI tổng quan + bảng doanh thu ngày/tháng + bảng Top món bán chạy).
+  - [x] T5.4: Viết test Web + SQLite (`tests/test_report_web.py`, tối thiểu 4 tests AAA) & giữ pass 8 tests cũ.
+- **Chặng 2 — `US-10` Tra cứu lịch sử hóa đơn & xuất CSV — Nhánh `feature/sprint1-report-web` (PR #16)**
+  - [x] T10.1: Bổ sung trang/khu vực tra cứu hóa đơn cũ theo mã hóa đơn, số bàn hoặc ngày thanh toán + mở xem chi tiết danh sách món, giảm giá, phụ thu và tổng tiền của từng hóa đơn.
+  - [x] T10.2: Thêm route `/reports/export.csv` tải file báo cáo doanh thu định dạng **UTF-8 with BOM (`utf-8-sig`)** mở trực tiếp không lỗi font trên Excel.
+  - [x] T10.3: Viết test tra cứu hóa đơn & kiểm tra nội dung/header response CSV.
 
 ### 3.6. Tích hợp & Kiểm thử tổng thể (`S1-INT` — Cả nhóm, Hoàng Thái Minh điều phối — Hạn: 08/12)
-- [ ] Gộp đủ các PR Chặng 1 & Chặng 2 vào `main`, xử lý triệt để mọi lỗi giao diện/CSDL phát sinh.
-- [ ] Viết bộ kiểm thử End-to-End (`tests/test_e2e_flow.py`) kiểm tra liền mạch: *Đăng nhập → Thêm món → Đặt món tại bàn → Bếp chế biến → Thanh toán (có giảm giá) → Xem báo cáo doanh thu & xuất CSV*.
-- [ ] Cập nhật `README.md` (hướng dẫn chạy Web App, tài khoản demo 4 vai trò, ảnh chụp giao diện thực tế) để sẵn sàng báo cáo giảng viên.
+- [x] Gộp đủ các PR Chặng 1 & Chặng 2 vào `main`, xử lý triệt để mọi lỗi giao diện/CSDL phát sinh.
+- [x] Viết bộ kiểm thử End-to-End (`tests/test_e2e_flow.py`) kiểm tra liền mạch: *Đăng nhập → Thêm món → Đặt món tại bàn → Bếp chế biến → Thanh toán (có giảm giá) → Xem báo cáo doanh thu & xuất CSV*.
+- [x] Cập nhật `README.md` (hướng dẫn chạy Web App, tài khoản demo 4 vai trò, ảnh chụp giao diện thực tế) để sẵn sàng báo cáo giảng viên.
 
 ---
 

@@ -380,6 +380,30 @@ textarea:focus-visible,
   padding: 0;
 }
 
+.card-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.secondary-link {
+  position: relative;
+  z-index: 1;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--info);
+  background-color: var(--info-bg);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.secondary-link:hover {
+  text-decoration: underline;
+}
+
 .pill-success {
   background-color: var(--success-bg);
   color: var(--success);
