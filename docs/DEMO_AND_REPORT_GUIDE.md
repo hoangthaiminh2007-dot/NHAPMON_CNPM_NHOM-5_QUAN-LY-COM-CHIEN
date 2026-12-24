@@ -11,7 +11,7 @@ Tài liệu này dùng cho bước chốt Sprint 1 (`S1-INT`) và buổi báo c�
 git checkout main
 git pull origin main
 pip install -r requirements.txt
-python -m unittest discover -s tests -v   # Kỳ vọng: 64+ tests PASS 100%
+python -m unittest discover -s tests -v   # Kỳ vọng: 68/68 tests PASS 100%
 python app.py                             # Mở http://127.0.0.1:5000/login
 ```
 
@@ -57,5 +57,5 @@ Mỗi thành viên cần nắm rõ luồng code của chính phân hệ mình tr
 | **Chương 1–2:** Tổng quan đề tài, Product Backlog (10 US, 47 SP), Kiến trúc 3 lớp + MVC & Quy trình Scrum (Sprint 0 → Sprint 1) | **Hoàng Thái Minh** | Tổng hợp từ `PRODUCT_BACKLOG.md`, `ARCHITECTURE.md`, `SPRINT_0_PLAN.md`, `SPRINT_1_PLAN.md` + ảnh chụp Trello Board & lịch sử PR GitHub. |
 | **Chương 3:** Thiết kế CSDL (6 bảng, PK/FK, ERD) & Phân hệ Báo cáo doanh thu / CSV | **Đặng Tuấn Kiệt** | Nội dung từ `DATABASE.md`, `docs/diagrams/erd.png` + ảnh chụp `/reports`, `/reports/invoices` và file Excel mở từ CSV. |
 | **Chương 4:** Thiết kế Giao diện (5 Wireframes đối chiếu giao diện thật) & Slide thuyết trình | **Đào Hữu Thiện** | Đối chiếu 5 ảnh trong `docs/wireframes/` với giao diện thực tế + ảnh `/billing`, hóa đơn in + bộ Slide trình chiếu (10–12 slide). |
-| **Chương 5:** Luồng nghiệp vụ Bếp, Use Case & Đảm bảo chất lượng (Kiểm thử AAA) | **Lê Văn Chương** | Chèn 2 sơ đồ `docs/diagrams/usecase_tong_quat.png`, `trang_thai_don_hang_bep.png`, ảnh `/kitchen`, bảng tổng hợp **64+ Unit/Web Tests PASS**. |
+| **Chương 5:** Luồng nghiệp vụ Bếp, Use Case & Đảm bảo chất lượng (Kiểm thử AAA) | **Lê Văn Chương** | Chèn 2 sơ đồ `docs/diagrams/usecase_tong_quat.png`, `trang_thai_don_hang_bep.png`, ảnh `/kitchen`, bảng tổng hợp **68/68 Unit/Web Tests PASS**. |
 | **Chương 6:** Hướng dẫn cài đặt, sử dụng (User Guide) & Video demo ngắn | **Nguyễn Đình Mạnh** *(hoặc nhóm hỗ trợ nếu kích hoạt Backup)* | Hướng dẫn chạy từng bước trên Windows/macOS, ảnh chụp `/orders` & `/orders/tables`, video demo 2–3 phút. |
