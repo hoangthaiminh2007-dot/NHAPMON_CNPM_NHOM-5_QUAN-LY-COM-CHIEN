@@ -42,7 +42,7 @@ python app.py
 |---|---|---|---|---|
 | 25S1020067 | Hoàng Thái Minh | hoangthaiminh2007-dot | hoangthaiminh2007@gmail.com | Nhóm trưởng (Scrum Master) |
 | 25S1020065 | Nguyễn Đình Mạnh | manhhk6782-wq | manhhk6782@gmail.com | Thành viên (Developer) |
-| 25S1080009 | Lê Văn Chương | chuonglevan186-prog | chuonglevan186@gmail.com, chuonglevan186-prog | Thành viên (Developer) |
+| 25S1080009 | Lê Văn Chương | chuonglevan186-prog | chuonglevan186@gmail.com | Thành viên (Developer) |
 | 25S1020101 | Đào Hữu Thiện | tdaohuu4-glitch | tdaohuu4@gmail.com | Thành viên (Developer) |
 | 25S1020055 | Đặng Tuấn Kiệt | dangkiet-web | kietdangtuanht@gmail.com | Thành viên (Developer) |
 
